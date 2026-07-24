@@ -305,6 +305,16 @@ async function saveEmail(id) {
   loadAll();
 }
 
+// Quelle catégorie "participants" (utilisée par Attestations.html) chaque sheet
+// du fichier Excel alimente — Honorary et Steering sont tous deux considérés
+// comme des Chairs pour le libellé de l'attestation envoyée.
+const PARTICIPANT_CATEGORY_MAP = {
+  'Honorary Committee': 'Chairs',
+  'Steering Committee': 'Chairs',
+  'Organizing Committee': 'Comite_Organisation',
+  'Scientific Committee': 'Comite_Scientifique',
+};
+
 async function syncFromExcel() {
   const btn = document.getElementById('sync-btn');
   btn.disabled = true;
@@ -316,28 +326,67 @@ async function syncFromExcel() {
     if (!res.ok) throw new Error('ainetec2027.xlsx introuvable dans le dossier du site.');
     const buf = await res.arrayBuffer();
     const wb = XLSX.read(buf, { type: 'array' });
+
+    // 1) reviewers <- sheet "Scientific Committee"
+    let reviewersAdded = 0;
     const ws = wb.Sheets['Scientific Committee'];
-    if (!ws) throw new Error('Sheet "Scientific Committee" introuvable dans le fichier.');
-    const rows = XLSX.utils.sheet_to_json(ws, { defval: '' }).filter(r => r.Email);
-
-    const existingEmails = new Set(reviewers.map(r => r.email.toLowerCase()));
-    const seen = new Set();
-    const toInsert = [];
-    for (const r of rows) {
-      const email = String(r.Email).trim();
-      const key = email.toLowerCase();
-      if (!key || existingEmails.has(key) || seen.has(key)) continue;
-      seen.add(key);
-      toInsert.push({ nom: String(r.Nom || '').trim(), prenom: String(r.Prenom || '').trim(), email });
+    if (ws) {
+      const rows = XLSX.utils.sheet_to_json(ws, { defval: '' }).filter(r => r.Email);
+      const existingEmails = new Set(reviewers.map(r => r.email.toLowerCase()));
+      const seen = new Set();
+      const toInsert = [];
+      for (const r of rows) {
+        const email = String(r.Email).trim();
+        const key = email.toLowerCase();
+        if (!key || existingEmails.has(key) || seen.has(key)) continue;
+        seen.add(key);
+        toInsert.push({ nom: String(r.Nom || '').trim(), prenom: String(r.Prenom || '').trim(), email });
+      }
+      if (toInsert.length) {
+        const { error } = await sb.from('reviewers').insert(toInsert);
+        if (error) throw error;
+        reviewersAdded = toInsert.length;
+      }
     }
 
-    if (!toInsert.length) {
-      showToast('Aucun nouveau reviewer — tous existent déjà.');
-      return;
+    // 2) participants (affichés sur Attestations.html) <- les 4 sheets de comités
+    const { data: existingParticipants, error: pErr } = await sb.from('participants').select('nom, prenom, email');
+    if (pErr) throw pErr;
+    const existingByEmail = new Set(existingParticipants.filter(p => p.email).map(p => p.email.toLowerCase()));
+    const existingByName = new Set(existingParticipants.filter(p => !p.email).map(p => `${p.nom}|${p.prenom}`.toLowerCase()));
+    const seenThisSync = new Set();
+    const participantsToInsert = [];
+
+    for (const [sheetName, categorie] of Object.entries(PARTICIPANT_CATEGORY_MAP)) {
+      const sheet = wb.Sheets[sheetName];
+      if (!sheet) continue;
+      const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' }).filter(r => r.Nom || r.Prenom);
+      for (const r of rows) {
+        const nom = String(r.Nom || '').trim();
+        const prenom = String(r.Prenom || '').trim();
+        const email = r.Email ? String(r.Email).trim() : '';
+        // Sans email (ex: Honorary Committee), on dédoublonne par nom+prénom à défaut.
+        const key = email ? email.toLowerCase() : `${nom}|${prenom}`.toLowerCase();
+        if (email && existingByEmail.has(key)) continue;
+        if (!email && existingByName.has(key)) continue;
+        if (seenThisSync.has(key)) continue;
+        seenThisSync.add(key);
+        participantsToInsert.push({ nom, prenom, email: email || null, categorie });
+      }
     }
-    const { error } = await sb.from('reviewers').insert(toInsert);
-    if (error) { showToast(error.message, true); return; }
-    showToast(`${toInsert.length} reviewer(s) ajouté(s) depuis Excel.`);
+
+    let participantsAdded = 0;
+    if (participantsToInsert.length) {
+      const { error } = await sb.from('participants').insert(participantsToInsert);
+      if (error) throw error;
+      participantsAdded = participantsToInsert.length;
+    }
+
+    if (!reviewersAdded && !participantsAdded) {
+      showToast('Rien à ajouter — tout est déjà synchronisé.');
+    } else {
+      showToast(`${reviewersAdded} reviewer(s) et ${participantsAdded} participant(s) ajouté(s) depuis Excel.`);
+    }
     loadAll();
   } catch (e) {
     showToast(e.message, true);
