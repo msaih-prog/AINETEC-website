@@ -164,9 +164,9 @@ tbody input.inline-edit:focus{border-color:var(--majorelle);background:var(--whi
           <div>
             <label>Category</label>
             <select id="pf-categorie">
-              <option value="Chairs">Chairs</option>
-              <option value="Comite_Organisation">Comité Organisation</option>
-              <option value="Comite_Scientifique">Comité Scientifique</option>
+              <option value="Chairs">Steering Committee</option>
+              <option value="Comite_Organisation">Organizing Committee</option>
+              <option value="Comite_Scientifique">Scientific Committee</option>
               <option value="Participants" selected>Participants</option>
             </select>
           </div>
@@ -182,9 +182,9 @@ tbody input.inline-edit:focus{border-color:var(--majorelle);background:var(--whi
         <input class="search-input" id="search-input" type="text" placeholder="Search by name or email…" oninput="renderParticipants()">
         <select class="filter-select" id="filter-categorie" onchange="renderParticipants()">
           <option value="">All categories</option>
-          <option value="Chairs">Chairs</option>
-          <option value="Comite_Organisation">Comité Organisation</option>
-          <option value="Comite_Scientifique">Comité Scientifique</option>
+          <option value="Chairs">Steering Committee</option>
+          <option value="Comite_Organisation">Organizing Committee</option>
+          <option value="Comite_Scientifique">Scientific Committee</option>
           <option value="Participants">Participants</option>
         </select>
       </div>
@@ -376,7 +376,7 @@ function renderParticipants() {
 }
 
 function categoryLabel(c) {
-  return { Chairs: 'Chairs', Comite_Organisation: 'Comité Organisation', Comite_Scientifique: 'Comité Scientifique', Participants: 'Participants' }[c] || c;
+  return { Chairs: 'Steering Committee', Comite_Organisation: 'Organizing Committee', Comite_Scientifique: 'Scientific Committee', Participants: 'Participants' }[c] || c;
 }
 
 async function addParticipant() {
