@@ -349,10 +349,15 @@ async function syncFromExcel() {
     }
 
     // 2) participants (affichés sur Attestations.html) <- les 4 sheets de comités
-    const { data: existingParticipants, error: pErr } = await sb.from('participants').select('nom, prenom, email');
+    const { data: existingParticipants, error: pErr } = await sb.from('participants').select('nom, prenom, email, categorie');
     if (pErr) throw pErr;
-    const existingByEmail = new Set(existingParticipants.filter(p => p.email).map(p => p.email.toLowerCase()));
-    const existingByName = new Set(existingParticipants.filter(p => !p.email).map(p => `${p.nom}|${p.prenom}`.toLowerCase()));
+    // Dédoublonnage par (personne + comité), pas juste par personne : la même personne
+    // peut légitimement figurer dans plusieurs comités (Steering + Scientific, etc.) et
+    // doit apparaître une fois par comité, pas une seule fois au total.
+    const existingKeys = new Set(existingParticipants.map(p => {
+      const base = p.email ? p.email.toLowerCase() : `${p.nom}|${p.prenom}`.toLowerCase();
+      return `${base}|${p.categorie}`;
+    }));
     const seenThisSync = new Set();
     const participantsToInsert = [];
 
@@ -365,11 +370,10 @@ async function syncFromExcel() {
         const prenom = String(r.Prenom || '').trim();
         const email = r.Email ? String(r.Email).trim() : '';
         // Sans email (ex: Honorary Committee), on dédoublonne par nom+prénom à défaut.
-        const key = email ? email.toLowerCase() : `${nom}|${prenom}`.toLowerCase();
-        if (email && existingByEmail.has(key)) continue;
-        if (!email && existingByName.has(key)) continue;
-        if (seenThisSync.has(key)) continue;
-        seenThisSync.add(key);
+        const base = email ? email.toLowerCase() : `${nom}|${prenom}`.toLowerCase();
+        const fullKey = `${base}|${categorie}`;
+        if (existingKeys.has(fullKey) || seenThisSync.has(fullKey)) continue;
+        seenThisSync.add(fullKey);
         participantsToInsert.push({ nom, prenom, email: email || null, categorie });
       }
     }
