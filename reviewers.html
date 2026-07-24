@@ -306,10 +306,9 @@ async function saveEmail(id) {
 }
 
 // Quelle catégorie "participants" (utilisée par Attestations.html) chaque sheet
-// du fichier Excel alimente — Honorary et Steering sont tous deux considérés
-// comme des Chairs pour le libellé de l'attestation envoyée.
+// du fichier Excel alimente — Honorary Committee est volontairement exclu,
+// ses membres n'ont pas besoin d'apparaître sur Attestations.html.
 const PARTICIPANT_CATEGORY_MAP = {
-  'Honorary Committee': 'Chairs',
   'Steering Committee': 'Chairs',
   'Organizing Committee': 'Comite_Organisation',
   'Scientific Committee': 'Comite_Scientifique',
