@@ -386,7 +386,9 @@ async function sendParticipant(id) {
 
 // Le fichier Attestations_AINETEC.xlsx est l'unique source de vérité pour les participants :
 // synchronisation bidirectionnelle — ajoute les nouvelles personnes, met à jour les champs
-// changés, et supprime celles qui ne sont plus dans le fichier. Dédoublonnage par email.
+// changés, et supprime celles qui ne sont plus dans le fichier.
+// Dédoublonnage par (email + catégorie), pas par email seul : la même personne peut
+// légitimement avoir plusieurs lignes (ex. Chair ET membre du Comité Scientifique).
 async function syncFromExcel() {
   const btn = document.getElementById('sync-btn');
   btn.disabled = true;
@@ -400,44 +402,48 @@ async function syncFromExcel() {
     const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' })
       .filter(r => r.Email && String(r.Email).trim());
 
-    const byEmail = new Map();
+    const byKey = new Map();
     for (const r of rows) {
-      const email = String(r.Email).trim().toLowerCase();
-      byEmail.set(email, {
+      const email = String(r.Email).trim();
+      const categorie = String(r.Categorie || '').trim();
+      const key = `${email.toLowerCase()}|${categorie}`;
+      byKey.set(key, {
         nom: String(r.Nom || '').trim(),
         prenom: String(r.Prenom || '').trim(),
         university: r.University ? String(r.University).trim() : null,
-        email: String(r.Email).trim(),
-        categorie: String(r.Categorie || '').trim(),
+        email,
+        categorie,
       });
     }
 
     const { data: existing, error: exErr } = await sb.from('participants').select('id, nom, prenom, university, email, categorie');
     if (exErr) throw exErr;
+    const keyOf = (p) => `${(p.email || '').toLowerCase()}|${p.categorie}`;
 
     let added = 0, updated = 0, removed = 0;
 
-    // Supprime les participants dont l'email n'est plus dans le fichier Excel.
-    const toRemove = existing.filter(p => !p.email || !byEmail.has(p.email.toLowerCase()));
+    // Supprime les lignes (email + catégorie) qui n'existent plus dans le fichier Excel —
+    // si la catégorie d'une personne change dans le fichier, son ancienne ligne est
+    // supprimée ici et une nouvelle est insérée plus bas avec la bonne catégorie.
+    const toRemove = existing.filter(p => !p.email || !byKey.has(keyOf(p)));
     if (toRemove.length) {
       const { error } = await sb.from('participants').delete().in('id', toRemove.map(p => p.id));
       if (error) throw error;
       removed = toRemove.length;
     }
 
-    const existingByEmail = new Map(existing.filter(p => p.email).map(p => [p.email.toLowerCase(), p]));
+    const existingByKey = new Map(existing.filter(p => p.email).map(p => [keyOf(p), p]));
     const toInsert = [];
-    for (const [email, row] of byEmail) {
-      const current = existingByEmail.get(email);
+    for (const [key, row] of byKey) {
+      const current = existingByKey.get(key);
       if (!current) {
         toInsert.push(row);
         continue;
       }
-      const changed = current.nom !== row.nom || current.prenom !== row.prenom
-        || current.university !== row.university || current.categorie !== row.categorie;
+      const changed = current.nom !== row.nom || current.prenom !== row.prenom || current.university !== row.university;
       if (changed) {
         const { error } = await sb.from('participants')
-          .update({ nom: row.nom, prenom: row.prenom, university: row.university, categorie: row.categorie })
+          .update({ nom: row.nom, prenom: row.prenom, university: row.university })
           .eq('id', current.id);
         if (error) throw error;
         updated++;
