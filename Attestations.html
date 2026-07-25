@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 :root{
   --plaster:#f3f1ec; --ink:#15171c; --muted:#5b584f; --line:#cdc7ba;
@@ -154,44 +155,25 @@ tbody input.inline-edit:focus{border-color:var(--majorelle);background:var(--whi
     <h2 class="section-title">Participants</h2>
     <div class="panel">
       <div class="panel-head">
-        <span>Add participant</span>
+        <span>Source : Attestations_AINETEC.xlsx — géré entièrement dans ce fichier</span>
+        <button class="btn btn-primary btn-sm" id="sync-btn" onclick="syncFromExcel()">Synchroniser depuis Excel</button>
       </div>
-      <div class="panel-body">
-        <div class="form-grid">
-          <div><label>First name</label><input id="pf-prenom" type="text"></div>
-          <div><label>Last name</label><input id="pf-nom" type="text"></div>
-          <div><label>Email</label><input id="pf-email" type="email"></div>
-          <div>
-            <label>Category</label>
-            <select id="pf-categorie">
-              <option value="Chairs">Steering Committee</option>
-              <option value="Comite_Organisation">Organizing Committee</option>
-              <option value="Comite_Scientifique">Scientific Committee</option>
-              <option value="Participants" selected>Participants</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-actions">
-          <button class="btn btn-primary" onclick="addParticipant()">Add</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="panel">
       <div class="toolbar" style="padding:1.2rem 1.4rem 0;">
-        <input class="search-input" id="search-input" type="text" placeholder="Search by name or email…" oninput="renderParticipants()">
+        <input class="search-input" id="search-input" type="text" placeholder="Search by name…" oninput="renderParticipants()">
         <select class="filter-select" id="filter-categorie" onchange="renderParticipants()">
           <option value="">All categories</option>
-          <option value="Chairs">Steering Committee</option>
+          <option value="Chair">Chair</option>
+          <option value="Co-Chair">Co-Chair</option>
           <option value="Comite_Organisation">Organizing Committee</option>
           <option value="Comite_Scientifique">Scientific Committee</option>
-          <option value="Participants">Participants</option>
+          <option value="Participant_Oral_Presentation">Participant — Oral Presentation</option>
+          <option value="Participant_Poster">Participant — Poster</option>
         </select>
       </div>
       <div style="overflow-x:auto;">
         <table>
           <thead>
-            <tr><th>Name</th><th>Email</th><th>Category</th><th>Status</th><th></th></tr>
+            <tr><th>Name</th><th>University</th><th>Category</th><th>Status</th><th></th></tr>
           </thead>
           <tbody id="participants-tbody">
             <tr class="empty-row"><td colspan="5">Loading…</td></tr>
@@ -308,7 +290,7 @@ async function updatePaperField(id, field, value) {
 
 function triggerPaperUpload(paperId) {
   const p = acceptedPapers.find(x => x.id === paperId);
-  pendingUpload = { type: 'paper', id: paperId, nom: p.nom_auteur, prenom: p.prenom_auteur, categorie: 'Participants' };
+  pendingUpload = { type: 'paper', id: paperId, nom: p.nom_auteur, prenom: p.prenom_auteur, categorie: 'Participant_Oral_Presentation' };
   document.getElementById('file-input').click();
 }
 
@@ -322,13 +304,14 @@ async function sendPaperAttestation(paperId, isResend) {
   }
   await sb.from('papers').update({ nom_auteur: p.nom_auteur, prenom_auteur: p.prenom_auteur }).eq('id', paperId);
 
-  // Trouve ou crée la ligne participants correspondante (catégorie forcée sur Participants).
+  // Trouve ou crée la ligne participants correspondante (catégorie forcée sur "présentation orale",
+  // puisque les papiers acceptés le sont en tant que communication orale).
   const { data: existing } = await sb.from('participants').select('id').eq('email', p.email_auteur).limit(1);
   let participantId = existing && existing[0] ? existing[0].id : null;
   if (!participantId) {
     const { data: created, error: createErr } = await sb
       .from('participants')
-      .insert({ nom: p.nom_auteur, prenom: p.prenom_auteur, email: p.email_auteur, categorie: 'Participants' })
+      .insert({ nom: p.nom_auteur, prenom: p.prenom_auteur, email: p.email_auteur, categorie: 'Participant_Oral_Presentation' })
       .select('id')
       .single();
     if (createErr) { showToast(createErr.message, true); return; }
@@ -349,7 +332,7 @@ function renderParticipants() {
   const cat = document.getElementById('filter-categorie').value;
   const tbody = document.getElementById('participants-tbody');
   const filtered = participants.filter(p =>
-    (!q || `${p.nom} ${p.prenom} ${p.email || ''}`.toLowerCase().includes(q)) &&
+    (!q || `${p.nom} ${p.prenom}`.toLowerCase().includes(q)) &&
     (!cat || p.categorie === cat)
   );
   if (!filtered.length) {
@@ -359,16 +342,13 @@ function renderParticipants() {
   tbody.innerHTML = filtered.map(p => `
     <tr>
       <td><strong>${escapeHtml(p.prenom)} ${escapeHtml(p.nom)}</strong></td>
-      <td>${escapeHtml(p.email || '—')}</td>
+      <td>${escapeHtml(p.university || '—')}</td>
       <td>${escapeHtml(categoryLabel(p.categorie))}</td>
       <td>${p.envoye ? '<span class="badge sent">Sent</span>' : '<span class="badge pending">Not sent</span>'}</td>
       <td>
         <div class="row-actions">
-          <button class="btn btn-ghost btn-sm" onclick="triggerParticipantUpload('${p.id}')">Upload PDF</button>
-          ${p.envoye
-            ? `<button class="btn btn-ghost btn-sm" onclick="resendParticipant('${p.id}')">Resend</button>`
-            : `<button class="btn btn-teal btn-sm" onclick="sendParticipant('${p.id}')">Send</button>`}
-          <button class="btn btn-danger btn-sm" onclick="deleteParticipant('${p.id}')">Delete</button>
+          <button class="btn btn-ghost btn-sm" onclick="triggerParticipantUpload('${p.id}')">Uploader attestation</button>
+          <button class="btn btn-teal btn-sm" onclick="sendParticipant('${p.id}')">Envoyer</button>
         </div>
       </td>
     </tr>
@@ -376,31 +356,14 @@ function renderParticipants() {
 }
 
 function categoryLabel(c) {
-  return { Chairs: 'Steering Committee', Comite_Organisation: 'Organizing Committee', Comite_Scientifique: 'Scientific Committee', Participants: 'Participants' }[c] || c;
-}
-
-async function addParticipant() {
-  const prenom = document.getElementById('pf-prenom').value.trim();
-  const nom = document.getElementById('pf-nom').value.trim();
-  const email = document.getElementById('pf-email').value.trim();
-  const categorie = document.getElementById('pf-categorie').value;
-  if (!prenom || !nom) { showToast('First and last name are required.', true); return; }
-
-  const { error } = await sb.from('participants').insert({ nom, prenom, email: email || null, categorie });
-  if (error) { showToast(error.message, true); return; }
-  document.getElementById('pf-prenom').value = '';
-  document.getElementById('pf-nom').value = '';
-  document.getElementById('pf-email').value = '';
-  showToast('Participant added.');
-  loadAll();
-}
-
-async function deleteParticipant(id) {
-  if (!confirm('Delete this participant?')) return;
-  const { error } = await sb.from('participants').delete().eq('id', id);
-  if (error) { showToast(error.message, true); return; }
-  showToast('Participant deleted.');
-  loadAll();
+  return {
+    Chair: 'Chair',
+    'Co-Chair': 'Co-Chair',
+    Comite_Organisation: 'Organizing Committee',
+    Comite_Scientifique: 'Scientific Committee',
+    Participant_Oral_Presentation: 'Participant — Oral Presentation',
+    Participant_Poster: 'Participant — Poster',
+  }[c] || c;
 }
 
 function triggerParticipantUpload(id) {
@@ -421,9 +384,79 @@ async function sendParticipant(id) {
   loadAll();
 }
 
-async function resendParticipant(id) {
-  await sb.from('participants').update({ envoye: false }).eq('id', id);
-  await sendParticipant(id);
+// Le fichier Attestations_AINETEC.xlsx est l'unique source de vérité pour les participants :
+// synchronisation bidirectionnelle — ajoute les nouvelles personnes, met à jour les champs
+// changés, et supprime celles qui ne sont plus dans le fichier. Dédoublonnage par email.
+async function syncFromExcel() {
+  const btn = document.getElementById('sync-btn');
+  btn.disabled = true;
+  btn.textContent = 'Syncing…';
+  try {
+    const res = await fetch('Attestations_AINETEC.xlsx?v=' + Date.now());
+    if (!res.ok) throw new Error('Attestations_AINETEC.xlsx introuvable dans le dossier du site.');
+    const buf = await res.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array' });
+    const sheet = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' })
+      .filter(r => r.Email && String(r.Email).trim());
+
+    const byEmail = new Map();
+    for (const r of rows) {
+      const email = String(r.Email).trim().toLowerCase();
+      byEmail.set(email, {
+        nom: String(r.Nom || '').trim(),
+        prenom: String(r.Prenom || '').trim(),
+        university: r.University ? String(r.University).trim() : null,
+        email: String(r.Email).trim(),
+        categorie: String(r.Categorie || '').trim(),
+      });
+    }
+
+    const { data: existing, error: exErr } = await sb.from('participants').select('id, nom, prenom, university, email, categorie');
+    if (exErr) throw exErr;
+
+    let added = 0, updated = 0, removed = 0;
+
+    // Supprime les participants dont l'email n'est plus dans le fichier Excel.
+    const toRemove = existing.filter(p => !p.email || !byEmail.has(p.email.toLowerCase()));
+    if (toRemove.length) {
+      const { error } = await sb.from('participants').delete().in('id', toRemove.map(p => p.id));
+      if (error) throw error;
+      removed = toRemove.length;
+    }
+
+    const existingByEmail = new Map(existing.filter(p => p.email).map(p => [p.email.toLowerCase(), p]));
+    const toInsert = [];
+    for (const [email, row] of byEmail) {
+      const current = existingByEmail.get(email);
+      if (!current) {
+        toInsert.push(row);
+        continue;
+      }
+      const changed = current.nom !== row.nom || current.prenom !== row.prenom
+        || current.university !== row.university || current.categorie !== row.categorie;
+      if (changed) {
+        const { error } = await sb.from('participants')
+          .update({ nom: row.nom, prenom: row.prenom, university: row.university, categorie: row.categorie })
+          .eq('id', current.id);
+        if (error) throw error;
+        updated++;
+      }
+    }
+    if (toInsert.length) {
+      const { error } = await sb.from('participants').insert(toInsert);
+      if (error) throw error;
+      added = toInsert.length;
+    }
+
+    showToast(`${added} ajouté(s), ${updated} mis à jour, ${removed} supprimé(s).`);
+    loadAll();
+  } catch (e) {
+    showToast(e.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Synchroniser depuis Excel';
+  }
 }
 
 document.getElementById('file-input').addEventListener('change', async (e) => {

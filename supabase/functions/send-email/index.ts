@@ -76,44 +76,48 @@ async function downloadAsAttachment(bucket: string, path: string, filename: stri
 }
 
 // ===== Attestations =====
+const ATTESTATION_CONTENT: Record<string, { sujet: string; body: string; isProfessor: boolean }> = {
+  Chair: {
+    sujet: "Attestation as General Chair – AINETEC 2027",
+    body: `We are pleased to present you with your official attestation as General Chair of ${CONFERENCE}, ${DATES}. Your leadership and dedication have been instrumental to the success of this event, and we are deeply grateful for your outstanding contribution.`,
+    isProfessor: true,
+  },
+  "Co-Chair": {
+    sujet: "Attestation as Co-Chair – AINETEC 2027",
+    body: `We are pleased to present you with your official attestation as Co-Chair of ${CONFERENCE}, ${DATES}. Your leadership and dedication have been instrumental to the success of this event, and we are deeply grateful for your outstanding contribution.`,
+    isProfessor: true,
+  },
+  Comite_Scientifique: {
+    sujet: "Attestation as Member of the Scientific Committee – AINETEC 2027",
+    body: `We are pleased to present you with your official attestation as Member of the Scientific Committee of ${CONFERENCE}, ${DATES}. Your expert reviews and scientific contributions have been invaluable to the quality of this conference. We sincerely appreciate your time and expertise.`,
+    isProfessor: true,
+  },
+  Comite_Organisation: {
+    sujet: "Attestation as Member of the Organizing Committee – AINETEC 2027",
+    body: `We are pleased to present you with your official attestation as Member of the Organizing Committee of ${CONFERENCE}, ${DATES}. Your valuable efforts and commitment have greatly contributed to the organization and success of this conference. We sincerely thank you for your dedication.`,
+    isProfessor: true,
+  },
+  Participant_Oral_Presentation: {
+    sujet: "Attestation of Participation and Oral Presentation – AINETEC 2027",
+    body: `We are pleased to present you with your official attestation of participation and oral presentation at ${CONFERENCE}, ${DATES}. We thank you for your valuable scientific contribution and we look forward to welcoming you at future editions.`,
+    isProfessor: false,
+  },
+  Participant_Poster: {
+    sujet: "Attestation of Participation and Poster Presentation – AINETEC 2027",
+    body: `We are pleased to present you with your official attestation of participation and poster presentation at ${CONFERENCE}, ${DATES}. We thank you for your valuable scientific contribution and we look forward to welcoming you at future editions.`,
+    isProfessor: false,
+  },
+};
+
 function getAttestationEmailContent(categorie: string, prenom: string, nom: string) {
   const fullName = `${prenom} ${nom}`;
-  const isProfessor = categorie !== "Participants";
-  const salutation = isProfessor ? `Dear Prof. ${fullName},` : `Dear ${fullName},`;
+  const entry = ATTESTATION_CONTENT[categorie] ?? ATTESTATION_CONTENT.Participant_Oral_Presentation;
+  const salutation = entry.isProfessor ? `Dear Prof. ${fullName},` : `Dear ${fullName},`;
   const signature = `<p style="margin:0;">With our highest regards,</p><p style="margin:0;">The Organizing Committee</p><p style="margin:0;">AINETEC 2027</p><p style="margin:0;"><a href="${SITE_URL}" style="color:${BRAND_COLOR};">${SITE_URL.replace("https://", "")}</a> | <a href="mailto:${CHAIR_EMAIL}" style="color:${BRAND_COLOR};">${CHAIR_EMAIL}</a></p>${DO_NOT_REPLY_NOTE}`;
   const htmlTemplate = (body: string) =>
-    `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.8;color:#1c2b3a;max-width:650px;"><p style="margin:0 0 16px;">${salutation}</p>${body}<p style="margin:16px 0;">Please find your attestation attached to this email.</p><p style="margin:24px 0 0;">${signature}</p></div>`;
+    `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.8;color:#1c2b3a;max-width:650px;"><p style="margin:0 0 16px;">${salutation}</p><p style="margin:0 0 16px;">${body}</p><p style="margin:16px 0;">Please find your attestation attached to this email.</p><p style="margin:24px 0 0;">${signature}</p></div>`;
 
-  if (categorie === "Chairs") {
-    return {
-      sujet: "Attestation as General Chair – AINETEC 2027",
-      html: htmlTemplate(
-        `<p style="margin:0 0 16px;">We are pleased to present you with your official attestation as General Chair of ${CONFERENCE}, ${DATES}.</p><p style="margin:0 0 16px;">Your leadership and dedication have been instrumental to the success of this event, and we are deeply grateful for your outstanding contribution.</p>`,
-      ),
-    };
-  }
-  if (categorie === "Comite_Organisation") {
-    return {
-      sujet: "Attestation as Member of the Organizing Committee – AINETEC 2027",
-      html: htmlTemplate(
-        `<p style="margin:0 0 16px;">We are pleased to present you with your official attestation as Member of the Organizing Committee of ${CONFERENCE}, ${DATES}.</p><p style="margin:0 0 16px;">Your valuable efforts and commitment have greatly contributed to the organization and success of this conference. We sincerely thank you for your dedication.</p>`,
-      ),
-    };
-  }
-  if (categorie === "Comite_Scientifique") {
-    return {
-      sujet: "Attestation as Member of the Scientific Committee – AINETEC 2027",
-      html: htmlTemplate(
-        `<p style="margin:0 0 16px;">We are pleased to present you with your official attestation as Member of the Scientific Committee of ${CONFERENCE}, ${DATES}.</p><p style="margin:0 0 16px;">Your expert reviews and scientific contributions have been invaluable to the quality of this conference. We sincerely appreciate your time and expertise.</p>`,
-      ),
-    };
-  }
-  return {
-    sujet: "Attestation of Participation – AINETEC 2027",
-    html: htmlTemplate(
-      `<p style="margin:0 0 16px;">We are pleased to present you with your official attestation of participation and oral presentation at ${CONFERENCE}, ${DATES}.</p><p style="margin:0 0 16px;">We thank you for your valuable scientific contribution and we look forward to welcoming you at future editions.</p>`,
-    ),
-  };
+  return { sujet: entry.sujet, html: htmlTemplate(entry.body) };
 }
 
 async function envoyerAttestation(participantId: string) {
