@@ -519,7 +519,11 @@ async function importCMT(input) {
       } else {
         showToast(added + ' papiers importés et sauvegardés !');
       }
-    } catch(e) { showToast('Erreur lecture fichier : ' + e.message, true); }
+    } catch(e) {
+      console.error('importCMT erreur brute:', e);
+      const msg = (e && e.message) ? e.message : (typeof e === 'string' ? e : JSON.stringify(e));
+      showToast('Erreur lecture fichier : ' + msg, true);
+    }
   };
   reader.readAsBinaryString(file);
 }
