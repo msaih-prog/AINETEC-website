@@ -152,8 +152,8 @@ button{font-family:inherit;}
       </div>
       <div class="panel-body" style="display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;">
         <button class="btn btn-primary" onclick="manualBackup()">Backup now</button>
-        <button class="btn btn-teal" onclick="restoreBackup()">Restore last backup</button>
         <span style="font-size:.78rem;color:var(--muted);">Only one backup is kept — each new backup replaces the previous one. An automatic backup also runs before any deletion.</span>
+        <button class="btn btn-teal" style="margin-left:auto;" onclick="restoreBackup()">Restore last backup</button>
       </div>
     </div>
 
