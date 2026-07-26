@@ -157,7 +157,7 @@ button{font-family:inherit;}
         <span>📥 Importer les papiers depuis CMT (Excel)</span>
       </div>
       <div class="panel-body" style="display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;">
-        <input type="file" id="cmt-file" accept=".xlsx,.csv" style="display:none" onchange="importCMT(this)">
+        <input type="file" id="cmt-file" accept=".xlsx,.xls,.csv" style="display:none" onchange="importCMT(this)">
         <button class="btn btn-primary" onclick="document.getElementById('cmt-file').click()">📂 Importer Excel CMT</button>
         <button class="btn btn-danger" onclick="clearExcelData()">🗑 Supprimer l'Excel importé</button>
         <span style="font-size:.78rem;color:var(--muted);">Colonnes requises : Paper ID, Paper Title, Author Email</span>
@@ -447,11 +447,17 @@ async function importCMT(input) {
       const rows = XLSX.utils.sheet_to_json(ws, {header: 1});
       if (rows.length < 2) { showToast('Fichier vide !', true); return; }
 
-      const headers = rows[0].map(h => (h||'').toString().toLowerCase().trim());
+      // Export Microsoft CMT : ligne 1 = nom de la conférence, ligne 2 = vide, ligne 3 = en-têtes.
+      // On cherche la ligne contenant "Paper ID" plutôt que de figer un nombre de lignes à
+      // sauter, pour rester compatible si CMT change le nombre de lignes de préambule.
+      let headerRowIdx = rows.findIndex(r => Array.isArray(r) && r.some(c => (c || '').toString().toLowerCase().trim().includes('paper id')));
+      if (headerRowIdx === -1) headerRowIdx = 0;
+      const headers = (rows[headerRowIdx] || []).map(h => (h||'').toString().toLowerCase().trim());
       const idxID = headers.findIndex(h => h.includes('paper id') || h === 'id');
       const idxTitle = headers.findIndex(h => h.includes('paper title') || h.includes('title'));
       const idxEmail = headers.findIndex(h => h.includes('author email') || h.includes('email'));
-      const idxAuthorName = headers.findIndex(h => h.includes('author name'));
+      let idxAuthorName = headers.findIndex(h => h.includes('primary contact author name'));
+      if (idxAuthorName === -1) idxAuthorName = headers.findIndex(h => h.includes('author name'));
 
       if (idxID === -1 || idxTitle === -1) {
         showToast('Colonnes Paper ID et Paper Title requises !', true); return;
@@ -459,7 +465,7 @@ async function importCMT(input) {
 
       showToast('Importation en cours...');
       let added = 0, skippedExisting = 0, skippedEmpty = 0, failed = 0, lastError = '';
-      for (let i = 1; i < rows.length; i++) {
+      for (let i = headerRowIdx + 1; i < rows.length; i++) {
         const row = rows[i];
         if (!row || row.length === 0) continue;
         const paperID = (row[idxID] || '').toString().trim();
