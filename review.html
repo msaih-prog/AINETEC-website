@@ -77,9 +77,11 @@ button{font-family:inherit;}
 .decision-toggle button.accept.active{background:var(--teal-soft);border-color:var(--teal);color:var(--teal);}
 .decision-toggle button.reject.active{background:#fbe4e1;border-color:var(--red);color:var(--red);}
 .decision-toggle button.hors-sujet.active{background:#f0e6f7;border-color:#9b59b6;color:#9b59b6;}
+.decision-toggle button.accepted-poster.active{background:var(--majorelle-soft);border-color:var(--majorelle);color:var(--majorelle);}
 .hors-sujet-official{background:var(--plaster);border:1px solid var(--line);border-radius:2px;padding:.65rem .8rem;color:var(--muted);font-size:.85rem;line-height:1.6;}
 .form-actions{display:flex;gap:.7rem;}
 .badge.hors-sujet{background:#f0e6f7;color:#9b59b6;}
+.badge.accepted-poster{background:var(--majorelle-soft);color:var(--majorelle);}
 
 .toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1rem;}
 .search-input{padding:.6rem .9rem;border:1px solid var(--line);border-radius:2px;font-size:.85rem;min-width:240px;}
@@ -170,6 +172,7 @@ button{font-family:inherit;}
               <button type="button" class="accept" id="btn-accept" onclick="setDecision('Accepted')">Accepted</button>
               <button type="button" class="reject" id="btn-reject" onclick="setDecision('Rejected')">Rejected</button>
               <button type="button" class="hors-sujet" id="btn-hors-sujet" onclick="setDecision('Hors_Sujet')">🚫 Hors Sujet</button>
+              <button type="button" class="accepted-poster" id="btn-accepted-poster" onclick="setDecision('Accepted_Poster')">📋 Accepted (Poster)</button>
             </div>
           </div>
           <div style="grid-column:span 3;display:none;" id="hors-sujet-block">
@@ -291,7 +294,7 @@ function renderPapers() {
           <div class="pid">${escapeHtml(p.paper_id)}</div>
           <div class="ptitle">${escapeHtml(p.titre)}</div>
           <div class="pmeta">${escapeHtml(p.email_auteur)} — iThenticate: ${p.ithenticate !== null && p.ithenticate !== undefined ? p.ithenticate + '%' : '—'}
-            ${p.decision ? `<span class="badge ${p.decision === 'Accepted' ? 'accepted' : p.decision === 'Hors_Sujet' ? 'hors-sujet' : 'rejected'}">${p.decision === 'Hors_Sujet' ? '🚫 Hors Sujet' : p.decision}</span>` : ''}
+            ${p.decision ? `<span class="badge ${p.decision === 'Accepted' ? 'accepted' : p.decision === 'Hors_Sujet' ? 'hors-sujet' : p.decision === 'Accepted_Poster' ? 'accepted-poster' : 'rejected'}">${p.decision === 'Hors_Sujet' ? '🚫 Hors Sujet' : p.decision === 'Accepted_Poster' ? '📋 Accepted (Poster)' : p.decision}</span>` : ''}
             ${sent ? '<span class="badge done">Sent</span>' : ''}
           </div>
         </div>
@@ -354,6 +357,7 @@ function updateDecisionButtons() {
   document.getElementById('btn-accept').classList.toggle('active', currentDecision === 'Accepted');
   document.getElementById('btn-reject').classList.toggle('active', currentDecision === 'Rejected');
   document.getElementById('btn-hors-sujet').classList.toggle('active', currentDecision === 'Hors_Sujet');
+  document.getElementById('btn-accepted-poster').classList.toggle('active', currentDecision === 'Accepted_Poster');
   document.getElementById('hors-sujet-block').style.display = currentDecision === 'Hors_Sujet' ? 'block' : 'none';
   document.getElementById('save-send-btn').style.display = currentDecision === 'Hors_Sujet' ? 'inline-flex' : 'none';
 }

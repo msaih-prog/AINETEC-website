@@ -401,6 +401,7 @@ function renderPapers() {
           <div class="ptitle">${escapeHtml(p.titre)}</div>
           <div class="pauthor">${escapeHtml(p.prenom_auteur || '')} ${escapeHtml(p.nom_auteur || '')} &lt;${escapeHtml(p.email_auteur)}&gt;</div>
           ${isHorsSujet ? `<span class="badge" style="background:#f0e6f7;color:#9b59b6;margin-top:.3rem;display:inline-block;">🚫 Hors Sujet</span>` : ''}
+          ${p.decision === 'Accepted_Poster' ? `<span class="badge" style="background:var(--majorelle-soft);color:var(--majorelle);margin-top:.3rem;display:inline-block;">📋 Poster</span>` : ''}
         </div>
         <div class="paper-actions">
           <button class="btn btn-ghost btn-sm" onclick="triggerUpload('${p.id}')">Upload PDF/DOCX</button>
