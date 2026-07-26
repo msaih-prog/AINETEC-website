@@ -3,193 +3,227 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Assignments — AINETEC 2027 Admin</title>
+<title>AINETEC 2027 — Paper Assignments</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
-:root{
-  --plaster:#f3f1ec; --ink:#15171c; --muted:#5b584f; --line:#cdc7ba;
-  --majorelle:#2b3fe0; --majorelle-soft:#dde1fb; --majorelle-light:#7c8cff;
-  --teal:#1c7a5c; --teal-soft:#dcece4; --white:#ffffff; --red:#d13a2f;
-}
-*{margin:0;padding:0;box-sizing:border-box;}
-body{font-family:'Work Sans',ui-sans-serif,system-ui,sans-serif;background:var(--plaster);color:var(--ink);font-size:15px;line-height:1.5;}
-h1,h2,h3{font-family:'Unbounded',ui-sans-serif,sans-serif;font-weight:800;letter-spacing:-0.01em;}
-.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;}
-a{color:inherit;}
-button{font-family:inherit;}
-
-#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--ink);}
-.login-card{background:var(--white);padding:2.6rem;width:360px;border-radius:3px;}
-.login-card .kicker{font-family:'IBM Plex Mono';font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--majorelle);margin-bottom:.6rem;}
-.login-card h1{font-size:1.15rem;margin-bottom:1.6rem;}
-.login-card label{font-size:.78rem;font-weight:600;color:var(--muted);display:block;margin-bottom:.35rem;}
-.login-card input{width:100%;padding:.75rem .9rem;margin-bottom:1.1rem;border:1px solid var(--line);border-radius:2px;font-size:.9rem;background:var(--plaster);}
-.login-card input:focus{outline:2px solid var(--majorelle-soft);border-color:var(--majorelle);}
-.login-card button{width:100%;padding:.85rem;background:var(--majorelle);color:#fff;border:none;border-radius:2px;font-weight:700;cursor:pointer;font-size:.85rem;letter-spacing:.02em;}
-.login-card button:disabled{opacity:.6;cursor:default;}
-#login-error{color:var(--red);font-size:.8rem;margin-bottom:1rem;display:none;}
-
-#main-app{display:none;}
-.admin-topbar{background:var(--ink);color:#fff;padding:.9rem 2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
-.admin-topbar .brand{font-family:'Unbounded';font-weight:800;font-size:.95rem;display:flex;align-items:center;gap:.6rem;}
-.admin-topbar .brand b{color:var(--majorelle-light);}
-.admin-topbar .brand .tag{font-family:'IBM Plex Mono';font-size:.62rem;background:rgba(255,255,255,.1);padding:.2rem .5rem;border-radius:2px;color:#c9c6bc;letter-spacing:.05em;}
-.admin-nav{display:flex;gap:1.6rem;font-size:.8rem;}
-.admin-nav a{color:#a9a6bb;text-decoration:none;font-weight:600;padding-bottom:.2rem;border-bottom:2px solid transparent;}
-.admin-nav a.active{color:#fff;border-color:var(--majorelle-light);}
-.admin-nav a:hover{color:#fff;}
-.logout-btn{background:none;border:1px solid rgba(255,255,255,.3);color:#fff;padding:.45rem .9rem;border-radius:2px;font-size:.75rem;cursor:pointer;}
-.logout-btn:hover{background:rgba(255,255,255,.08);}
-
-.admin-body{max-width:1240px;margin:0 auto;padding:2.2rem 2rem 4rem;}
-.page-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;margin-bottom:1.6rem;}
-.page-head .eyebrow{font-family:'IBM Plex Mono';font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--majorelle);margin-bottom:.4rem;}
-.page-head h1{font-size:1.5rem;}
-.stats-row{display:flex;gap:1rem;margin-bottom:1.6rem;flex-wrap:wrap;}
-.stat-box{background:var(--white);border:1px solid var(--line);padding:1rem 1.3rem;min-width:140px;}
-.stat-box .n{font-family:'IBM Plex Mono';font-weight:700;font-size:1.5rem;color:var(--majorelle);}
-.stat-box .l{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:.2rem;}
-
-.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.65rem 1.2rem;font-size:.82rem;font-weight:700;border:none;border-radius:2px;cursor:pointer;text-decoration:none;letter-spacing:.01em;}
-.btn-primary{background:var(--majorelle);color:#fff;}
-.btn-primary:hover{background:#2233b8;}
-.btn-ghost{background:var(--white);color:var(--ink);border:1px solid var(--line);}
-.btn-ghost:hover{border-color:var(--majorelle);color:var(--majorelle);}
-.btn-danger{background:var(--white);color:var(--red);border:1px solid var(--red);}
-.btn-danger:hover{background:var(--red);color:#fff;}
-.btn-teal{background:var(--teal);color:#fff;}
-.btn-teal:hover{background:#15624a;}
-.btn-sm{padding:.4rem .7rem;font-size:.72rem;}
-.btn:disabled{opacity:.5;cursor:default;}
-
-.panel{background:var(--white);border:1px solid var(--line);margin-bottom:1.6rem;}
-.panel-head{padding:1rem 1.4rem;border-bottom:1px solid var(--line);font-weight:700;font-size:.9rem;display:flex;justify-content:space-between;align-items:center;}
-.panel-body{padding:1.4rem;}
-
-.toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1rem;}
-.search-input{padding:.6rem .9rem;border:1px solid var(--line);border-radius:2px;font-size:.85rem;min-width:240px;}
-
-.paper-card{background:var(--white);border:1px solid var(--line);margin-bottom:1rem;}
-.paper-head{padding:1.1rem 1.4rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.8rem;border-bottom:1px solid var(--line);}
-.paper-head .pid{font-family:'IBM Plex Mono';font-size:.7rem;color:var(--majorelle);font-weight:700;letter-spacing:.03em;}
-.paper-head .ptitle{font-weight:700;font-size:.95rem;margin-top:.25rem;}
-.paper-head .pauthor{font-size:.78rem;color:var(--muted);margin-top:.2rem;}
-.paper-actions{display:flex;gap:.5rem;flex-wrap:wrap;}
-.paper-body{padding:1.1rem 1.4rem;}
-
-.assign-row{display:grid;grid-template-columns:40px 1fr 130px 100px 1fr;gap:.8rem;align-items:center;padding:.65rem 0;border-bottom:1px solid var(--line);font-size:.82rem;}
-.assign-row:last-child{border-bottom:none;}
-.assign-row.review-received{background:rgba(56,113,193,0.15);}
-.assign-row .num{font-family:'IBM Plex Mono';font-weight:700;color:var(--majorelle);}
-.badge{display:inline-block;padding:.2rem .6rem;border-radius:10px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;}
-.badge.pending{background:var(--majorelle-soft);color:var(--majorelle);}
-.badge.done{background:var(--teal-soft);color:var(--teal);}
-.assign-actions{display:flex;gap:.4rem;flex-wrap:wrap;}
-
-.add-assign{display:flex;gap:.6rem;padding-top:.8rem;flex-wrap:wrap;}
-.add-assign select{padding:.5rem .7rem;border:1px solid var(--line);border-radius:2px;font-size:.82rem;flex:1;min-width:180px;}
-
-.empty-msg{color:var(--muted);text-align:center;padding:2.5rem 1rem;font-size:.85rem;}
-.upload-input{display:none;}
-.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--ink);color:#fff;padding:.85rem 1.3rem;border-radius:3px;font-size:.85rem;box-shadow:0 8px 20px rgba(0,0,0,.25);opacity:0;transform:translateY(12px);transition:opacity .2s,transform .2s;z-index:999;max-width:360px;}
-.toast.show{opacity:1;transform:translateY(0);}
-.toast.err{background:var(--red);}
+  :root{
+    --dark-blue:#ffffff;--mid-blue:#2233b8;--sky-blue:#2b3fe0;--orange:#7c8cff;
+    --bg:#f3f1ec;--white:#15171c;--text:#15171c;--muted:#5b584f;
+    --success:#1c7a5c;--danger:#d13a2f;--border:#cdc7ba;--card-bg:#ffffff;--input-bg:#f3f1ec;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Source Sans 3',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+  #login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#15171c 0%,#1f2129 100%);}
+  .login-box{background:var(--card-bg);border-radius:16px;padding:2.5rem 2rem;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.35);border:1px solid var(--border);}
+  .login-box .logo-title{font-family:'Merriweather',serif;font-size:1.4rem;color:var(--white);margin-bottom:0.3rem;}
+  .login-box .logo-sub{font-size:0.85rem;color:var(--muted);margin-bottom:2rem;}
+  .lock-icon{width:60px;height:60px;background:var(--sky-blue);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;}
+  .lock-icon svg{width:28px;height:28px;fill:#ffffff;}
+  .login-box input[type="email"],.login-box input[type="password"]{width:100%;padding:12px 16px;border:1.5px solid var(--border);border-radius:8px;font-size:1rem;font-family:inherit;margin-bottom:1rem;outline:none;text-align:center;background:var(--input-bg);color:var(--white);}
+  .login-box input[type="password"]{letter-spacing:4px;}
+  .login-box input[type="email"]:focus,.login-box input[type="password"]:focus{border-color:var(--sky-blue);}
+  .login-btn{width:100%;padding:12px;background:var(--sky-blue);color:#ffffff;border:none;border-radius:8px;font-size:1rem;font-family:inherit;font-weight:600;cursor:pointer;}
+  .login-btn:hover{background:var(--mid-blue);}
+  .login-btn:disabled{opacity:0.6;cursor:not-allowed;}
+  .login-error{color:#e2564a;font-size:0.85rem;margin-top:0.75rem;display:none;}
+  #main-app{display:none;}
+  .topbar{background:#15171c;color:#ffffff;padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--border);}
+  .topbar-title{font-family:'Merriweather',serif;font-size:1rem;}
+  .topbar-title span{color:var(--sky-blue);}
+  .topbar-right{display:flex;gap:10px;align-items:center;}
+  .nav-link{background:var(--orange);color:#ffffff;padding:6px 14px;border-radius:6px;font-size:0.85rem;text-decoration:none;font-weight:600;}
+  .logout-btn{background:transparent;border:1px solid rgba(255,255,255,0.3);color:#ffffff;padding:6px 14px;border-radius:6px;font-size:0.85rem;cursor:pointer;font-family:inherit;}
+  .logout-btn:hover{background:rgba(255,255,255,0.1);}
+  .container{max-width:1200px;margin:0 auto;padding:2rem 1rem;}
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:1.5rem;}
+  .stat-card{border-radius:10px;padding:1rem;text-align:center;border:1px solid var(--border);background:var(--card-bg);}
+  .stat-card.total{background:#ffffff;}
+  .stat-card.pending{background:#f2f1ff;}
+  .stat-card.responded{background:#eaf6f1;}
+  .stat-card.relanced{background:#fbecea;}
+  .stat-card .num{font-size:1.8rem;font-weight:700;color:var(--white);}
+  .stat-card .lbl{font-size:0.78rem;color:var(--muted);margin-top:2px;}
+  .tabs{display:flex;gap:4px;margin-bottom:1.5rem;background:var(--card-bg);border-radius:10px;padding:6px;border:1px solid var(--border);}
+  .tab{flex:1;padding:10px;border:none;border-radius:8px;font-size:0.88rem;font-family:inherit;font-weight:600;cursor:pointer;background:transparent;color:var(--muted);transition:all 0.2s;}
+  .tab.active{background:var(--sky-blue);color:#ffffff;}
+  .tab-content{display:none;}
+  .tab-content.active{display:block;}
+  .section-card{background:var(--card-bg);border-radius:12px;padding:1.5rem;border:1px solid var(--border);margin-bottom:1rem;}
+  .section-title{font-size:0.9rem;font-weight:700;color:var(--sky-blue);margin-bottom:1rem;padding-bottom:8px;border-bottom:1px solid var(--border);}
+  .btn{padding:9px 18px;border:none;border-radius:8px;font-size:0.85rem;font-family:inherit;font-weight:600;cursor:pointer;white-space:nowrap;}
+  .btn-sky{background:var(--sky-blue);color:#ffffff;}
+  .btn-sky:hover{background:var(--mid-blue);}
+  .btn-teal{background:#1c7a5c;color:#ffffff;}
+  .btn-teal:hover{background:#15624a;}
+  .btn-danger{background:rgba(209,58,47,0.08);color:#d13a2f;border:1px solid rgba(209,58,47,0.3);}
+  .btn-danger:hover{background:rgba(209,58,47,0.18);}
+  .btn-outline{background:transparent;color:var(--muted);border:1.5px solid var(--border);}
+  .btn-outline:hover{background:var(--border);color:var(--white);}
+  .import-section{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+  .pdf-upload-status{margin-top:10px;font-size:0.82rem;color:var(--muted);}
+  .controls{background:var(--card-bg);border-radius:10px;padding:1rem;border:1px solid var(--border);margin-bottom:1rem;display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
+  .search-input{flex:1;min-width:200px;padding:9px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:0.9rem;font-family:inherit;outline:none;background:var(--input-bg);color:var(--white);}
+  .search-input::placeholder{color:var(--muted);}
+  .search-input:focus{border-color:var(--sky-blue);}
+  .filter-btns{display:flex;gap:6px;flex-wrap:wrap;}
+  .filter-btn{padding:7px 14px;border-radius:20px;border:1.5px solid var(--border);background:transparent;font-size:0.8rem;font-family:inherit;cursor:pointer;color:var(--muted);font-weight:600;}
+  .filter-btn:hover{border-color:var(--sky-blue);color:var(--sky-blue);}
+  .filter-btn.active{background:var(--sky-blue);color:#ffffff;border-color:var(--sky-blue);}
+  .papers-grid{display:grid;gap:16px;}
+  .paper-card{background:var(--card-bg);border-radius:12px;border:1px solid var(--border);padding:1.25rem;transition:border-color 0.2s;}
+  .paper-card:hover{border-color:var(--sky-blue);}
+  .paper-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;gap:12px;}
+  .paper-id{font-size:0.72rem;font-weight:700;color:var(--sky-blue);letter-spacing:1px;text-transform:uppercase;}
+  .paper-title{font-size:0.95rem;font-weight:700;color:var(--white);margin-top:2px;}
+  .paper-email-info{font-size:0.8rem;color:var(--muted);margin-top:3px;}
+  .reviewers-list{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+  .reviewer-item{background:#faf9f7;border-radius:8px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--border);}
+  .reviewer-item.review-received{background:rgba(56,113,193,0.15);border-color:rgba(56,113,193,0.5);}
+  .reviewer-info{flex:1;}
+  .reviewer-num{font-size:0.72rem;font-weight:700;color:var(--sky-blue);text-transform:uppercase;margin-bottom:2px;}
+  .reviewer-name{font-size:0.88rem;font-weight:600;color:var(--white);}
+  .reviewer-email-text{font-size:0.78rem;color:var(--muted);}
+  .reviewer-actions{display:flex;gap:6px;flex-wrap:wrap;}
+  .status-badge{font-size:0.72rem;padding:4px 10px;border-radius:20px;font-weight:700;border:1px solid;white-space:nowrap;}
+  .status-pending{background:rgba(124,140,255,0.12);color:#5f6fe0;border-color:rgba(124,140,255,0.35);}
+  .status-responded{background:rgba(28,122,92,0.12);color:#1c7a5c;border-color:rgba(28,122,92,0.35);}
+  .status-relanced{background:rgba(209,58,47,0.08);color:#d13a2f;border-color:rgba(209,58,47,0.3);}
+  .add-reviewer-form{display:none;margin-top:10px;}
+  .add-reviewer-form.show{display:block;}
+  .form-group select{padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:0.88rem;font-family:inherit;outline:none;background:var(--input-bg);color:var(--white);width:100%;}
+  .form-group label{font-size:0.75rem;font-weight:700;color:var(--sky-blue);text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:4px;}
+  .empty-state{text-align:center;padding:3rem;color:var(--muted);}
+  .loading{text-align:center;padding:2rem;color:var(--muted);}
+  .reviewer-table-wrap{background:var(--card-bg);border-radius:10px;border:1px solid var(--border);overflow:hidden;}
+  table{width:100%;border-collapse:collapse;}
+  thead{background:#faf9f7;}
+  thead th{padding:12px 16px;text-align:left;font-size:0.78rem;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:var(--sky-blue);}
+  tbody tr{border-bottom:1px solid var(--border);}
+  tbody tr:last-child{border-bottom:none;}
+  tbody td{padding:12px 16px;font-size:0.9rem;color:var(--white);}
+  #toast{position:fixed;bottom:2rem;right:2rem;padding:12px 20px;border-radius:8px;font-size:0.9rem;font-weight:600;color:#ffffff;z-index:9999;transform:translateY(100px);opacity:0;transition:all 0.3s;max-width:320px;}
+  #toast.show{transform:translateY(0);opacity:1;}
+  #toast.success{background:#1c7a5c;}
+  #toast.error{background:#d13a2f;}
+  #toast.info{background:var(--sky-blue);}
+  @media(max-width:640px){
+    .stats-grid{grid-template-columns:repeat(2,1fr);}
+    .topbar{padding:1rem;}
+    .container{padding:1rem;}
+  }
 </style>
 </head>
 <body>
 
 <div id="login-screen">
-  <div class="login-card">
-    <div class="kicker">AINETEC 2027 — Admin</div>
-    <h1>Sign in to continue</h1>
-    <div id="login-error"></div>
-    <label for="email-input">Email</label>
-    <input id="email-input" type="email" autocomplete="username" placeholder="you@example.com">
-    <label for="pwd-input">Password</label>
-    <input id="pwd-input" type="password" autocomplete="current-password" placeholder="••••••••">
-    <button id="login-btn" onclick="checkLogin()">Access</button>
+  <div class="login-box">
+    <div class="lock-icon"><svg viewBox="0 0 24 24"><path d="M12 1C9.24 1 7 3.24 7 6v2H5c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2h-2V6c0-2.76-2.24-5-5-5zm0 2c1.66 0 3 1.34 3 3v2H9V6c0-1.66 1.34-3 3-3zm0 9c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2z"/></svg></div>
+    <div class="logo-title">AINETEC <span style="color:var(--orange)">2027</span></div>
+    <div class="logo-sub">Paper Assignments — Restricted Access</div>
+    <input type="email" id="email-input" placeholder="Email" onkeydown="if(event.key==='Enter')document.getElementById('pwd-input').focus()"/>
+    <input type="password" id="pwd-input" placeholder="Password" onkeydown="if(event.key==='Enter')checkLogin()"/>
+    <button class="login-btn" id="login-btn" onclick="checkLogin()">Access</button>
+    <div class="login-error" id="login-error">Incorrect email or password</div>
   </div>
 </div>
 
 <div id="main-app">
-  <div class="admin-topbar">
-    <div class="brand">AINETEC <b>2027</b> <span class="tag">ADMIN</span></div>
-    <div class="admin-nav">
-      <a href="assignments.html" class="active">Assignments</a>
-      <a href="review.html">Reviewing Papers</a>
-      <a href="reviewers.html">Reviewers</a>
-      <a href="Attestations.html">Attestations</a>
+  <div class="topbar">
+    <div class="topbar-title">AINETEC <span>2027</span> — Paper Assignments</div>
+    <div class="topbar-right">
+      <a href="assignments.html" class="nav-link" style="background:#1c7a5c;">📋 Assignments</a>
+      <a href="review.html" class="nav-link" style="background:var(--mid-blue);">📄 Reviewing Papers</a>
+      <a href="reviewers.html" class="nav-link" style="background:var(--mid-blue);">👥 Reviewers</a>
+      <a href="Attestations.html" class="nav-link" style="background:var(--mid-blue);">🏅 Attestations</a>
+      <button class="logout-btn" onclick="logout()">Logout</button>
     </div>
-    <button class="logout-btn" onclick="logout()">Log out</button>
   </div>
 
-  <div class="admin-body">
-    <div class="page-head">
-      <div>
-        <div class="eyebrow">Peer Review</div>
-        <h1>Papers &amp; Assignments</h1>
-      </div>
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card total"><div class="num" id="stat-total">0</div><div class="lbl">Total Assignments</div></div>
+      <div class="stat-card pending"><div class="num" id="stat-pending">0</div><div class="lbl">Pending</div></div>
+      <div class="stat-card responded"><div class="num" id="stat-responded">0</div><div class="lbl">Responded</div></div>
+      <div class="stat-card relanced"><div class="num" id="stat-relanced">0</div><div class="lbl">Reminded</div></div>
     </div>
 
-    <div class="stats-row">
-      <div class="stat-box"><div class="n" id="stat-papers">0</div><div class="l">Papers</div></div>
-      <div class="stat-box"><div class="n" id="stat-assignments">0</div><div class="l">Assignments</div></div>
-      <div class="stat-box"><div class="n" id="stat-received">0</div><div class="l">Reviews received</div></div>
-      <div class="stat-box"><div class="n" id="stat-reviewers">0</div><div class="l">Reviewers registered</div></div>
+    <div class="section-card">
+      <div class="section-title">💾 Backup &amp; Restore</div>
+      <div class="import-section">
+        <button class="btn btn-sky" onclick="manualBackup()">💾 Backup now</button>
+        <span style="color:var(--muted);font-size:0.82rem;" id="last-backup-info">Checking…</span>
+        <button class="btn btn-teal" style="margin-left:auto;" onclick="restoreBackup()">♻️ Restore last backup</button>
+      </div>
+      <p style="color:var(--muted);font-size:0.78rem;margin-top:8px;">Only one backup is kept (papers + assignments) — each new backup replaces the previous one. An automatic backup also runs before any deletion.</p>
     </div>
 
-    <div class="panel">
-      <div class="panel-head">
-        <span>Backup &amp; Restore</span>
-        <span class="mono" id="last-backup-info" style="font-size:.72rem;color:var(--muted);font-weight:400;">Checking…</span>
-      </div>
-      <div class="panel-body" style="display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;">
-        <button class="btn btn-primary" onclick="manualBackup()">Backup now</button>
-        <span style="font-size:.78rem;color:var(--muted);">Only one backup is kept — each new backup replaces the previous one. An automatic backup also runs before any deletion.</span>
-        <button class="btn btn-teal" style="margin-left:auto;" onclick="restoreBackup()">Restore last backup</button>
-      </div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('assignments', this)">📋 Assignments</button>
+      <button class="tab" onclick="switchTab('reviewers', this)">👥 Reviewers (<span id="reviewer-count">0</span>)</button>
     </div>
 
-    <div class="panel">
-      <div class="panel-head">
-        <span>📥 Importer les papiers depuis CMT (Excel)</span>
-      </div>
-      <div class="panel-body" style="display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;">
-        <input type="file" id="cmt-file" accept=".xlsx,.xls,.csv" style="display:none" onchange="importCMT(this)">
-        <button class="btn btn-primary" onclick="document.getElementById('cmt-file').click()">📂 Importer Excel CMT</button>
-        <button class="btn btn-danger" onclick="clearExcelData()">🗑 Supprimer l'Excel importé</button>
-        <span style="font-size:.78rem;color:var(--muted);">Colonnes requises : Paper ID, Paper Title, Author Email</span>
-      </div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-head">
-        <span>📎 Uploader les PDFs des papiers</span>
-      </div>
-      <div class="panel-body" style="display:flex;flex-direction:column;gap:.6rem;">
-        <div style="display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;">
-          <input type="file" id="cmt-folder" webkitdirectory directory multiple style="display:none" onchange="handleCmtFolder(this.files)">
-          <button class="btn btn-primary" onclick="document.getElementById('cmt-folder').click()">📁 Importer le dossier CMT complet</button>
-          <button class="btn btn-danger" onclick="clearPaperFiles()">🗑 Supprimer les papiers</button>
-          <span style="font-size:.78rem;color:var(--muted);">Sélectionne le dossier racine (ex: "papers_ainetec") — le système lit automatiquement &lt;PaperID&gt;/Submission/…pdf dans chaque sous-dossier. Chrome/Edge uniquement.</span>
+    <!-- TAB ASSIGNMENTS -->
+    <div id="tab-assignments" class="tab-content active">
+      <div class="section-card">
+        <div class="section-title">📥 Import papers from CMT (Excel)</div>
+        <div class="import-section">
+          <input type="file" id="cmt-file" accept=".xlsx,.xls,.csv" style="display:none" onchange="importCMT(this)"/>
+          <button class="btn btn-sky" onclick="document.getElementById('cmt-file').click()">📂 Import Excel CMT</button>
+          <button class="btn btn-danger" onclick="clearExcelData()">🗑 Delete imported Excel</button>
+          <span style="color:var(--muted);font-size:0.82rem;">Required columns: Paper ID, Paper Title, Author Email</span>
         </div>
-        <div class="mono" id="pdf-upload-status" style="font-size:.78rem;color:var(--muted);"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">📎 Upload paper PDFs</div>
+        <div class="import-section">
+          <input type="file" id="cmt-folder" webkitdirectory directory multiple style="display:none" onchange="handleCmtFolder(this.files)"/>
+          <button class="btn btn-sky" onclick="document.getElementById('cmt-folder').click()">📁 Import full CMT folder</button>
+          <button class="btn btn-danger" onclick="clearPaperFiles()">🗑 Delete papers</button>
+          <span style="color:var(--muted);font-size:0.82rem;">Select the root folder (e.g. "papers_ainetec") — the system automatically reads &lt;PaperID&gt;/Submission/…pdf in each subfolder. Chrome/Edge only.</span>
+        </div>
+        <div class="pdf-upload-status" id="pdf-upload-status"></div>
+      </div>
+
+      <div class="controls">
+        <input type="text" class="search-input" id="search-input" placeholder="Search by Paper ID or title..." oninput="renderPapers()"/>
+        <div class="filter-btns">
+          <button class="filter-btn active" onclick="setFilter('All', this)">All</button>
+          <button class="filter-btn" onclick="setFilter('pending', this)">⏳ Pending</button>
+          <button class="filter-btn" onclick="setFilter('responded', this)">✅ Responded</button>
+          <button class="filter-btn" onclick="setFilter('incomplete', this)">⚠️ Incomplete</button>
+        </div>
+      </div>
+
+      <div class="papers-grid" id="papers-grid">
+        <div class="loading">Loading papers...</div>
       </div>
     </div>
 
-    <div class="toolbar">
-      <input class="search-input" id="search-input" type="text" placeholder="Search by paper ID, title or author…" oninput="renderPapers()">
+    <!-- TAB REVIEWERS -->
+    <div id="tab-reviewers" class="tab-content">
+      <div class="section-card">
+        <div class="section-title">👥 Reviewers list</div>
+        <p style="color:var(--muted);font-size:0.82rem;margin-bottom:1rem;">
+          ℹ️ To add, import or delete reviewers, use the <a href="reviewers.html" style="color:var(--sky-blue);">reviewers.html</a> page.
+        </p>
+        <div class="reviewer-table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Name</th><th>Email</th><th>Papers assigned</th></tr>
+            </thead>
+            <tbody id="reviewers-tbody">
+              <tr><td colspan="4"><div class="loading">Loading...</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
-
-    <div id="papers-list"></div>
   </div>
 </div>
 
-<input type="file" id="file-input" class="upload-input" accept=".pdf,.docx">
-<div class="toast" id="toast"></div>
+<div id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
@@ -198,7 +232,7 @@ button{font-family:inherit;}
 let papers = [];
 let assignments = [];
 let reviewers = [];
-let pendingUploadPaperId = null;
+let currentFilter = 'All';
 
 function showToast(msg, isErr) {
   const t = document.getElementById('toast');
@@ -252,7 +286,41 @@ async function loadAll() {
   reviewers = revRes.data || [];
   renderStats();
   renderPapers();
+  renderReviewersTab();
   loadBackupInfo();
+}
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  btn.classList.add('active');
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderPapers();
+}
+
+function renderReviewersTab() {
+  document.getElementById('reviewer-count').textContent = reviewers.length;
+  const tbody = document.getElementById('reviewers-tbody');
+  if (!reviewers.length) {
+    tbody.innerHTML = '<tr><td colspan="4"><div class="empty-state">No reviewers yet.</div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = reviewers.map((r, i) => {
+    const nb = assignments.filter(a => a.reviewer && a.reviewer.id === r.id).length;
+    return `
+    <tr>
+      <td style="color:var(--muted)">${i+1}</td>
+      <td><strong>${escapeHtml(r.nom)}</strong> ${escapeHtml(r.prenom)}</td>
+      <td style="color:var(--muted)">${escapeHtml(r.email)}</td>
+      <td>${nb > 0 ? `<span style="color:var(--sky-blue);font-size:0.85rem;">${nb} paper(s)</span>` : `<span style="color:var(--muted);font-size:0.85rem;">Unassigned</span>`}</td>
+    </tr>`;
+  }).join('');
 }
 
 // =====================
@@ -372,77 +440,134 @@ async function confirmDeleteWithBackup(message) {
 }
 
 function renderStats() {
-  document.getElementById('stat-papers').textContent = papers.length;
-  document.getElementById('stat-assignments').textContent = assignments.length;
-  document.getElementById('stat-received').textContent = assignments.filter(a => a.statut === 'Review reçue').length;
-  document.getElementById('stat-reviewers').textContent = reviewers.length;
-}
-
-function renderPapers() {
-  const q = document.getElementById('search-input').value.trim().toLowerCase();
-  const list = document.getElementById('papers-list');
-  const filtered = papers.filter(p =>
-    !q || `${p.paper_id} ${p.titre} ${p.email_auteur}`.toLowerCase().includes(q)
-  );
-  if (!filtered.length) {
-    list.innerHTML = '<div class="panel"><div class="empty-msg">No papers yet. Import them from the CMT Excel file above.</div></div>';
-    return;
-  }
-  list.innerHTML = filtered.map(p => {
-    const pAssigns = assignments.filter(a => a.paper_id === p.id);
-    const assignedReviewerIds = pAssigns.map(a => a.reviewer.id);
-    const available = reviewers.filter(r => !assignedReviewerIds.includes(r.id));
-    const isHorsSujet = p.decision === 'Hors_Sujet';
-    return `
-    <div class="paper-card">
-      <div class="paper-head">
-        <div>
-          <div class="pid">${escapeHtml(p.paper_id)}</div>
-          <div class="ptitle">${escapeHtml(p.titre)}</div>
-          <div class="pauthor">${escapeHtml(p.prenom_auteur || '')} ${escapeHtml(p.nom_auteur || '')} &lt;${escapeHtml(p.email_auteur)}&gt;</div>
-          ${isHorsSujet ? `<span class="badge" style="background:#f0e6f7;color:#9b59b6;margin-top:.3rem;display:inline-block;">🚫 Hors Sujet</span>` : ''}
-          ${p.decision === 'Accepted_Poster' ? `<span class="badge" style="background:var(--majorelle-soft);color:var(--majorelle);margin-top:.3rem;display:inline-block;">📋 Poster</span>` : ''}
-        </div>
-        <div class="paper-actions">
-          <button class="btn btn-ghost btn-sm" onclick="triggerUpload('${p.id}')">Upload PDF/DOCX</button>
-          <button class="btn btn-danger btn-sm" onclick="deletePaper('${p.id}')">Delete</button>
-        </div>
-      </div>
-      <div class="paper-body">
-        ${isHorsSujet ? `
-        <div style="color:var(--muted);font-size:.82rem;padding:.5rem 0;">This paper is marked "Hors Sujet" — no reviewer is needed.</div>
-        ` : `
-        ${pAssigns.length ? pAssigns.map(a => `
-          <div class="assign-row ${a.statut === 'Review reçue' ? 'review-received' : ''}">
-            <div class="num">R${a.num_reviewer}</div>
-            <div>${escapeHtml(a.reviewer.prenom)} ${escapeHtml(a.reviewer.nom)}<br><span style="color:var(--muted);font-size:.75rem;">${escapeHtml(a.reviewer.email)}</span></div>
-            <div><span class="badge ${a.statut === 'Review reçue' ? 'done' : 'pending'}">${a.statut}</span></div>
-            <div style="color:var(--muted);font-size:.75rem;">${a.nb_relances ? a.nb_relances + ' reminder(s)' : ''}</div>
-            <div class="assign-actions">
-              ${a.date_envoi
-                ? `<button class="btn btn-ghost btn-sm" onclick="relancer('${a.id}')">Remind</button>`
-                : `<button class="btn btn-teal btn-sm" onclick="envoyerEmail('${a.id}')">Send request</button>`}
-              <button class="btn btn-danger btn-sm" onclick="deleteAssignment('${a.id}')">Remove</button>
-            </div>
-          </div>
-        `).join('') : '<div style="color:var(--muted);font-size:.82rem;padding:.5rem 0;">No reviewers assigned yet.</div>'}
-        ${available.length ? `
-          <div class="add-assign">
-            <select id="assign-select-${p.id}">
-              ${available.map(r => `<option value="${r.id}">${escapeHtml(r.prenom)} ${escapeHtml(r.nom)}</option>`).join('')}
-            </select>
-            <button class="btn btn-primary btn-sm" onclick="assignReviewer('${p.id}')">Assign</button>
-          </div>
-        ` : ''}
-        `}
-      </div>
-    </div>
-  `;
-  }).join('');
+  document.getElementById('stat-total').textContent = assignments.length;
+  document.getElementById('stat-pending').textContent = assignments.filter(a => a.statut === 'En attente').length;
+  document.getElementById('stat-responded').textContent = assignments.filter(a => a.statut === 'Review reçue').length;
+  document.getElementById('stat-relanced').textContent = assignments.filter(a => (a.nb_relances || 0) > 0).length;
 }
 
 // =====================
-// IMPORT EXCEL CMT (papers) — logique identique à ACMCST assignments.html
+// RENDER PAPERS
+// =====================
+function renderPapers() {
+  const search = (document.getElementById('search-input')?.value || '').toLowerCase();
+  const grid = document.getElementById('papers-grid');
+
+  if (papers.length === 0) {
+    grid.innerHTML = '<div class="empty-state">Import papers from CMT to get started! 😊</div>';
+    return;
+  }
+
+  let filtered = papers.filter(p => {
+    const matchSearch = (p.paper_id||'').toLowerCase().includes(search) || (p.titre||'').toLowerCase().includes(search);
+    if (!matchSearch) return false;
+    const pa = assignments.filter(a => a.paper_id === p.id);
+    if (currentFilter === 'All') return true;
+    if (currentFilter === 'responded') return pa.some(a => a.statut === 'Review reçue');
+    if (currentFilter === 'pending') return pa.some(a => a.statut === 'En attente');
+    if (currentFilter === 'incomplete') return pa.filter(a => a.statut === 'Review reçue').length < 2;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="empty-state">No papers found.</div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(p => {
+    const pa = assignments.filter(a => a.paper_id === p.id);
+    const respondedCount = pa.filter(a => a.statut === 'Review reçue').length;
+    const assignedReviewerIds = pa.map(a => a.reviewer && a.reviewer.id);
+    const available = reviewers.filter(r => !assignedReviewerIds.includes(r.id));
+    const isHorsSujet = p.decision === 'Hors_Sujet';
+
+    return `
+    <div class="paper-card">
+      <div class="paper-header">
+        <div style="flex:1">
+          <div class="paper-id">Paper ID: ${escapeHtml(p.paper_id)}</div>
+          <div class="paper-title">${escapeHtml(p.titre)}</div>
+          <div class="paper-email-info">📧 ${escapeHtml(p.email_auteur || 'Email not available')}</div>
+          ${p.decision === 'Accepted_Poster' ? `<span class="status-badge" style="background:rgba(43,63,224,0.1);color:var(--sky-blue);border-color:rgba(43,63,224,0.3);margin-top:6px;display:inline-block;">📋 Poster</span>` : ''}
+        </div>
+        ${isHorsSujet ? `
+        <span class="status-badge" style="background:rgba(91,88,79,0.12);color:#5b584f;border-color:rgba(91,88,79,0.35);">🚫 Hors Sujet</span>
+        ` : `
+        <div style="text-align:right;min-width:60px;">
+          <div style="font-size:0.72rem;color:var(--muted);">Reviews</div>
+          <div style="font-size:1.4rem;font-weight:700;color:${respondedCount >= 2 ? '#1c7a5c' : '#5f6fe0'};">
+            ${respondedCount}/${pa.length}
+          </div>
+        </div>
+        `}
+      </div>
+
+      ${isHorsSujet ? `
+      <div style="color:var(--muted);font-size:0.82rem;padding:8px 0;">This paper is marked "Hors Sujet" — no reviewer is needed.</div>
+      ` : `
+      <div class="reviewers-list">
+        ${pa.length === 0 ? `<div style="color:var(--muted);font-size:0.82rem;padding:8px;">No reviewer assigned</div>` : ''}
+        ${pa.map(a => `
+          <div class="reviewer-item ${a.statut === 'Review reçue' ? 'review-received' : ''}">
+            <div class="reviewer-info">
+              <div class="reviewer-num">Reviewer ${a.num_reviewer}</div>
+              <div class="reviewer-name">${escapeHtml(a.reviewer ? a.reviewer.nom + ' ' + a.reviewer.prenom : '')}</div>
+              <div class="reviewer-email-text">📧 ${escapeHtml(a.reviewer ? a.reviewer.email : '')}</div>
+              ${a.date_envoi ? `<div style="font-size:0.7rem;color:var(--muted);margin-top:2px;">📤 Sent: ${a.date_envoi}</div>` : ''}
+              ${a.nb_relances > 0 ? `<div style="font-size:0.7rem;color:var(--sky-blue);">↺ Reminders: ${a.nb_relances}</div>` : ''}
+              ${a.date_reponse ? `<div style="font-size:0.7rem;color:#5f6fe0;">🟠 Review received: ${a.date_reponse}</div>` : ''}
+            </div>
+            <div class="reviewer-actions">
+              <span class="status-badge ${a.statut === 'Review reçue' ? 'status-responded' : (a.nb_relances > 0 ? 'status-relanced' : 'status-pending')}">
+                ${a.statut === 'Review reçue' ? '🟠 Review received' : '⏳ Pending'}
+              </span>
+${a.statut !== 'Review reçue' ? `
+  <button class="btn ${a.date_envoi ? 'btn-teal' : 'btn-sky'}" style="padding:5px 10px;font-size:0.75rem;" onclick="envoyerEmail('${a.id}')">
+    ${a.date_envoi ? '✅ Sent' : '📧 Send'}
+  </button>
+  <button class="btn btn-outline" style="padding:5px 10px;font-size:0.75rem;" onclick="relancer('${a.id}')">↺ Remind</button>
+` : ''}
+              <button class="btn btn-danger" style="padding:5px 8px;font-size:0.75rem;" onclick="deleteAssignment('${a.id}')">🗑</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="add-reviewer-form" id="form-${p.id}">
+        <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;margin-top:10px;">
+          <div class="form-group">
+            <label>Choose a reviewer</label>
+            <select id="select-reviewer-${p.id}">
+              <option value="">-- Select --</option>
+              ${available.map(r => `<option value="${r.id}">${escapeHtml(r.nom)} ${escapeHtml(r.prenom)} — ${escapeHtml(r.email)}</option>`).join('')}
+            </select>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sky" onclick="assignReviewer('${p.id}')">✅ Assign</button>
+            <button class="btn btn-outline" onclick="toggleAddReviewer('${p.id}')">✕</button>
+          </div>
+        </div>
+      </div>
+
+      ${available.length ? `
+      <div style="margin-top:10px;">
+        <button class="btn btn-outline" style="font-size:0.8rem;" onclick="toggleAddReviewer('${p.id}')">
+          ➕ Add Reviewer ${pa.length + 1}
+        </button>
+      </div>
+      ` : ''}
+      `}
+    </div>`;
+  }).join('');
+}
+
+function toggleAddReviewer(paperId) {
+  const form = document.getElementById('form-' + paperId);
+  form.classList.toggle('show');
+}
+
+// =====================
+// IMPORT EXCEL CMT (papers)
 // =====================
 async function importCMT(input) {
   const file = input.files[0];
@@ -453,11 +578,11 @@ async function importCMT(input) {
       const wb = XLSX.read(new Uint8Array(e.target.result), {type: 'array'});
       const ws = wb.Sheets[wb.SheetNames[0]];
       const rows = XLSX.utils.sheet_to_json(ws, {header: 1});
-      if (rows.length < 2) { showToast('Fichier vide !', true); return; }
+      if (rows.length < 2) { showToast('Empty file!', true); return; }
 
-      // Export Microsoft CMT : ligne 1 = nom de la conférence, ligne 2 = vide, ligne 3 = en-têtes.
-      // On cherche la ligne contenant "Paper ID" plutôt que de figer un nombre de lignes à
-      // sauter, pour rester compatible si CMT change le nombre de lignes de préambule.
+      // Microsoft CMT export: line 1 = conference name, line 2 = blank, line 3 = headers.
+      // We look for the row containing "Paper ID" rather than assuming a fixed number of
+      // rows to skip, to stay compatible if CMT changes the number of preamble rows.
       let headerRowIdx = rows.findIndex(r => Array.isArray(r) && r.some(c => (c || '').toString().toLowerCase().trim().includes('paper id')));
       if (headerRowIdx === -1) headerRowIdx = 0;
       const headers = (rows[headerRowIdx] || []).map(h => (h||'').toString().toLowerCase().trim());
@@ -468,10 +593,10 @@ async function importCMT(input) {
       if (idxAuthorName === -1) idxAuthorName = headers.findIndex(h => h.includes('author name'));
 
       if (idxID === -1 || idxTitle === -1) {
-        showToast('Colonnes Paper ID et Paper Title requises !', true); return;
+        showToast('Paper ID and Paper Title columns are required!', true); return;
       }
 
-      showToast('Importation en cours...');
+      showToast('Importing...');
       let added = 0, skippedExisting = 0, skippedEmpty = 0, failed = 0, lastError = '';
       for (let i = headerRowIdx + 1; i < rows.length; i++) {
         const row = rows[i];
@@ -481,8 +606,8 @@ async function importCMT(input) {
         const email = idxEmail !== -1 ? (row[idxEmail] || '').toString().trim() : '';
         if (!paperID || !titre) { skippedEmpty++; continue; }
 
-        // "Primary Contact Author Name" (CMT) arrive en un seul champ "Prénom Nom" —
-        // on le sépare pour pré-remplir l'attestation (modifiable ensuite dans Attestations.html).
+        // CMT's "Primary Contact Author Name" arrives as a single "First Last" field —
+        // split it to pre-fill the attestation (editable afterwards in Attestations.html).
         let prenomAuteur = '', nomAuteur = '';
         if (idxAuthorName !== -1) {
           const fullName = (row[idxAuthorName] || '').toString().trim();
@@ -495,15 +620,15 @@ async function importCMT(input) {
 
         const exists = papers.find(p => p.paper_id === paperID);
         if (exists) {
-          // Papier déjà importé : on complète juste le nom auteur s'il manque encore
-          // (utile pour re-passer le fichier CMT après coup sans dupliquer les papiers).
+          // Already imported: just backfill the author name if still missing (useful
+          // when re-running the CMT file afterwards without duplicating papers).
           if (nomAuteur || prenomAuteur) {
             try {
               await sb.from('papers')
                 .update({ nom_auteur: nomAuteur || null, prenom_auteur: prenomAuteur || null })
                 .eq('id', exists.id)
                 .is('nom_auteur', null);
-            } catch(e) { console.error('Backfill nom_auteur échoué:', paperID, e); }
+            } catch(e) { console.error('Backfill nom_auteur failed:', paperID, e); }
           }
           skippedExisting++; continue;
         }
@@ -519,28 +644,28 @@ async function importCMT(input) {
       await loadAll();
       input.value = '';
       if (failed > 0) {
-        showToast(added + ' importés, ' + failed + ' échoués — erreur : ' + lastError, true);
+        showToast(added + ' imported, ' + failed + ' failed — error: ' + lastError, true);
       } else if (added === 0 && skippedExisting > 0) {
-        showToast('Tous les papiers de ce fichier existent déjà (' + skippedExisting + ').');
+        showToast('All papers in this file already exist (' + skippedExisting + ').');
       } else if (added === 0 && skippedEmpty > 0) {
-        showToast('Aucune ligne valide trouvée (' + skippedEmpty + ' lignes sans Paper ID/Titre).', true);
+        showToast('No valid rows found (' + skippedEmpty + ' rows without Paper ID/Title).', true);
       } else {
-        showToast(added + ' papiers importés et sauvegardés !');
+        showToast(added + ' papers imported and saved!');
       }
     } catch(e) {
-      console.error('importCMT erreur brute:', e);
+      console.error('importCMT raw error:', e);
       const msg = (e && e.message) ? e.message : (typeof e === 'string' ? e : JSON.stringify(e));
-      showToast('Erreur lecture fichier : ' + msg, true);
+      showToast('Error reading file: ' + msg, true);
     }
   };
   reader.readAsArrayBuffer(file);
 }
 
-// Vide uniquement les FICHIERS (PDF/docx) du bucket Storage "papers" — ceux que
-// les reviewers téléchargent. Ne touche ni la table papers, ni les assignments.
+// Only clears the FILES (PDF/docx) in the "papers" Storage bucket — those reviewers
+// download. Doesn't touch the papers table or assignments.
 async function clearPaperFiles() {
-  if (!confirm('Supprimer tous les fichiers PDF/DOCX stockés (ceux que les reviewers téléchargent) ? Les papiers et assignments ne seront PAS touchés.')) return;
-  showToast('Suppression des fichiers en cours...');
+  if (!confirm('Delete all stored PDF/DOCX files (the ones reviewers download)? Papers and assignments will NOT be touched.')) return;
+  showToast('Deleting files...');
   try {
     const { data: files, error: listError } = await sb.storage.from('papers').list('', { limit: 1000 });
     if (listError) throw listError;
@@ -548,14 +673,14 @@ async function clearPaperFiles() {
       const { error } = await sb.storage.from('papers').remove(files.map(f => f.name));
       if (error) throw error;
     }
-    showToast((files ? files.length : 0) + ' fichier(s) supprimé(s) !');
-  } catch(e) { showToast('Erreur: ' + e.message, true); }
+    showToast((files ? files.length : 0) + ' file(s) deleted!');
+  } catch(e) { showToast('Error: ' + e.message, true); }
 }
 
-// Vide la table "papers" (import Excel : Paper ID/Titre/Email) et ses assignments.
-// Ne touche PAS aux fichiers déjà uploadés dans Storage.
+// Clears the "papers" table (Excel import: Paper ID/Title/Email) and its assignments.
+// Does NOT touch files already uploaded to Storage.
 async function clearExcelData() {
-  const ok = await confirmDeleteWithBackup("Supprimer l'Excel importé ? Cela supprime toutes les lignes de la table papers (et leurs assignments). Les fichiers PDF/DOCX déjà uploadés ne seront PAS supprimés.");
+  const ok = await confirmDeleteWithBackup("Delete the imported Excel? This deletes every row in the papers table (and their assignments). PDF/DOCX files already uploaded will NOT be deleted.");
   if (!ok) return;
   try {
     const ids = papers.map(p => p.id);
@@ -563,12 +688,12 @@ async function clearExcelData() {
       const { error } = await sb.from('papers').delete().in('id', ids);
       if (error) throw error;
     }
-  } catch(e) { showToast('Erreur: ' + e.message, true); return; }
+  } catch(e) { showToast('Error: ' + e.message, true); return; }
   await loadAll();
-  showToast('Données Excel supprimées !');
+  showToast('Excel data deleted!');
 }
 
-// Import du dossier CMT complet : <racine>/<PaperID>/Submission/....pdf
+// Import of the full CMT folder: <root>/<PaperID>/Submission/....pdf
 async function handleCmtFolder(fileList) {
   const files = Array.from(fileList);
   const byPaperID = new Map();
@@ -586,16 +711,16 @@ async function handleCmtFolder(fileList) {
 
   const statusEl = document.getElementById('pdf-upload-status');
   if (byPaperID.size === 0) {
-    showToast('Aucun PDF/DOCX trouvé sous <PaperID>/Submission/ dans ce dossier.', true);
+    showToast('No PDF/DOCX found under <PaperID>/Submission/ in this folder.', true);
     return;
   }
 
-  showToast('Upload de ' + byPaperID.size + ' fichier(s) en cours...');
+  showToast('Uploading ' + byPaperID.size + ' file(s)...');
   let uploaded = 0, failed = 0, unknownPaper = 0;
   const entries = Array.from(byPaperID.entries());
   for (let i = 0; i < entries.length; i++) {
     const [paperID, file] = entries[i];
-    statusEl.textContent = `⏳ Upload en cours… fichier ${i + 1}/${entries.length} (Paper ID ${paperID})`;
+    statusEl.textContent = `⏳ Uploading… file ${i + 1}/${entries.length} (Paper ID ${paperID})`;
     if (!papers.find(p => p.paper_id.toString() === paperID)) unknownPaper++;
     const ext = file.name.toLowerCase().endsWith('.docx') ? 'docx' : 'pdf';
     const contentType = ext === 'docx'
@@ -608,31 +733,23 @@ async function handleCmtFolder(fileList) {
       if (error) throw error;
       uploaded++;
     } catch(e) {
-      failed++; console.error('Upload échoué:', paperID, e);
+      failed++; console.error('Upload failed:', paperID, e);
     }
   }
   document.getElementById('cmt-folder').value = '';
 
-  let msg = '✅ Terminé — ' + uploaded + ' fichier(s) uploadé(s) avec succès.';
-  if (failed > 0) msg += ' ' + failed + ' échec(s).';
+  let msg = '✅ Done — ' + uploaded + ' file(s) uploaded successfully.';
+  if (failed > 0) msg += ' ' + failed + ' failure(s).';
   statusEl.textContent = msg + (unknownPaper > 0
-    ? ' ⚠️ ' + unknownPaper + ' fichier(s) sans Paper ID correspondant dans la liste des papiers.'
+    ? ' ⚠️ ' + unknownPaper + ' file(s) with no matching Paper ID in the papers list.'
     : '');
   showToast(msg, failed > 0);
 }
 
-async function deletePaper(id) {
-  const ok = await confirmDeleteWithBackup('Delete this paper? All its assignments will also be removed.');
-  if (!ok) return;
-  const { error } = await sb.from('papers').delete().eq('id', id);
-  if (error) { showToast(error.message, true); return; }
-  showToast('Paper deleted.');
-  loadAll();
-}
-
 async function assignReviewer(paperId) {
-  const select = document.getElementById(`assign-select-${paperId}`);
+  const select = document.getElementById(`select-reviewer-${paperId}`);
   const reviewerId = select.value;
+  if (!reviewerId) { showToast('Select a reviewer!', true); return; }
   const nextNum = assignments.filter(a => a.paper_id === paperId).length + 1;
   const { error } = await sb.from('assignments').insert({ paper_id: paperId, reviewer_id: reviewerId, num_reviewer: nextNum });
   if (error) { showToast(error.message, true); return; }
@@ -664,24 +781,6 @@ async function relancer(assignmentId) {
   showToast(data.message);
   loadAll();
 }
-
-function triggerUpload(paperId) {
-  pendingUploadPaperId = paperId;
-  document.getElementById('file-input').click();
-}
-
-document.getElementById('file-input').addEventListener('change', async (e) => {
-  const file = e.target.files[0];
-  if (!file || !pendingUploadPaperId) return;
-  const p = papers.find(x => x.id === pendingUploadPaperId);
-  const ext = file.name.toLowerCase().endsWith('.docx') ? 'docx' : 'pdf';
-  const contentType = ext === 'docx' ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/pdf';
-  showToast('Uploading…');
-  const { error } = await sb.storage.from('papers').upload(`${p.paper_id}.${ext}`, file, { upsert: true, contentType });
-  e.target.value = '';
-  if (error) { showToast(error.message, true); return; }
-  showToast('File uploaded.');
-});
 
 function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

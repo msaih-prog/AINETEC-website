@@ -3,200 +3,228 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Reviewing Papers — AINETEC 2027 Admin</title>
+<title>AINETEC 2027 — Paper Review</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
-:root{
-  --plaster:#f3f1ec; --ink:#15171c; --muted:#5b584f; --line:#cdc7ba;
-  --majorelle:#2b3fe0; --majorelle-soft:#dde1fb; --majorelle-light:#7c8cff;
-  --teal:#1c7a5c; --teal-soft:#dcece4; --white:#ffffff; --red:#d13a2f;
-}
-*{margin:0;padding:0;box-sizing:border-box;}
-body{font-family:'Work Sans',ui-sans-serif,system-ui,sans-serif;background:var(--plaster);color:var(--ink);font-size:15px;line-height:1.5;}
-h1,h2,h3{font-family:'Unbounded',ui-sans-serif,sans-serif;font-weight:800;letter-spacing:-0.01em;}
-.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;}
-a{color:inherit;}
-button{font-family:inherit;}
+  :root{
+    --dark-blue:#ffffff;--mid-blue:#2233b8;--sky-blue:#2b3fe0;--orange:#7c8cff;
+    --bg:#f3f1ec;--white:#15171c;--text:#15171c;--muted:#5b584f;
+    --success:#1c7a5c;--danger:#d13a2f;--border:#cdc7ba;--card-bg:#ffffff;--input-bg:#f3f1ec;--pending:#5f6fe0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Source Sans 3',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+  #login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#15171c 0%,#1f2129 100%);}
+  .login-box{background:var(--card-bg);border-radius:16px;padding:2.5rem 2rem;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.35);border:1px solid var(--border);}
+  .login-box .logo-title{font-family:'Merriweather',serif;font-size:1.4rem;color:var(--white);margin-bottom:0.3rem;}
+  .login-box .logo-sub{font-size:0.85rem;color:var(--muted);margin-bottom:2rem;}
+  .lock-icon{width:60px;height:60px;background:var(--sky-blue);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;}
+  .lock-icon svg{width:28px;height:28px;fill:#ffffff;}
+  .login-box input[type="email"],.login-box input[type="password"]{width:100%;padding:12px 16px;border:1.5px solid var(--border);border-radius:8px;font-size:1rem;font-family:inherit;margin-bottom:1rem;outline:none;text-align:center;background:var(--input-bg);color:var(--white);}
+  .login-box input[type="password"]{letter-spacing:4px;}
+  .login-box input[type="email"]:focus,.login-box input[type="password"]:focus{border-color:var(--sky-blue);}
+  .login-btn{width:100%;padding:12px;background:var(--sky-blue);color:#ffffff;border:none;border-radius:8px;font-size:1rem;font-family:inherit;font-weight:600;cursor:pointer;}
+  .login-btn:hover{background:var(--mid-blue);}
+  .login-btn:disabled{opacity:0.6;cursor:not-allowed;}
+  .login-error{color:#e2564a;font-size:0.85rem;margin-top:0.75rem;display:none;}
+  #main-app{display:none;}
+  .topbar{background:#15171c;color:#ffffff;padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--border);}
+  .topbar-title{font-family:'Merriweather',serif;font-size:1rem;}
+  .topbar-title span{color:var(--sky-blue);}
+  .topbar-right{display:flex;gap:10px;align-items:center;}
+  .admin-link{background:var(--orange);color:#ffffff;padding:6px 14px;border-radius:6px;font-size:0.85rem;text-decoration:none;font-weight:600;}
+  .assignments-link{background:var(--mid-blue);color:#ffffff;padding:6px 14px;border-radius:6px;font-size:0.85rem;text-decoration:none;font-weight:600;}
+  .logout-btn{background:transparent;border:1px solid rgba(255,255,255,0.3);color:#ffffff;padding:6px 14px;border-radius:6px;font-size:0.85rem;cursor:pointer;font-family:inherit;}
+  .logout-btn:hover{background:rgba(255,255,255,0.1);}
+  .container{max-width:1100px;margin:0 auto;padding:2rem 1rem;}
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:1.5rem;}
+  .stat-card{border-radius:10px;padding:1.2rem;text-align:center;border:1px solid var(--border);}
+  .stat-card.total{background:#ffffff;}
+  .stat-card.pending{background:#f2f1ff;}
+  .stat-card.accepted{background:#eaf6f1;}
+  .stat-card.rejected{background:#fbecea;}
+  .stat-card .num{font-size:1.8rem;font-weight:700;color:var(--white);}
+  .stat-card .lbl{font-size:0.78rem;color:var(--muted);margin-top:2px;}
 
-#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--ink);}
-.login-card{background:var(--white);padding:2.6rem;width:360px;border-radius:3px;}
-.login-card .kicker{font-family:'IBM Plex Mono';font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--majorelle);margin-bottom:.6rem;}
-.login-card h1{font-size:1.15rem;margin-bottom:1.6rem;}
-.login-card label{font-size:.78rem;font-weight:600;color:var(--muted);display:block;margin-bottom:.35rem;}
-.login-card input{width:100%;padding:.75rem .9rem;margin-bottom:1.1rem;border:1px solid var(--line);border-radius:2px;font-size:.9rem;background:var(--plaster);}
-.login-card input:focus{outline:2px solid var(--majorelle-soft);border-color:var(--majorelle);}
-.login-card button{width:100%;padding:.85rem;background:var(--majorelle);color:#fff;border:none;border-radius:2px;font-weight:700;cursor:pointer;font-size:.85rem;letter-spacing:.02em;}
-.login-card button:disabled{opacity:.6;cursor:default;}
-#login-error{color:var(--red);font-size:.8rem;margin-bottom:1rem;display:none;}
-
-#main-app{display:none;}
-.admin-topbar{background:var(--ink);color:#fff;padding:.9rem 2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
-.admin-topbar .brand{font-family:'Unbounded';font-weight:800;font-size:.95rem;display:flex;align-items:center;gap:.6rem;}
-.admin-topbar .brand b{color:var(--majorelle-light);}
-.admin-topbar .brand .tag{font-family:'IBM Plex Mono';font-size:.62rem;background:rgba(255,255,255,.1);padding:.2rem .5rem;border-radius:2px;color:#c9c6bc;letter-spacing:.05em;}
-.admin-nav{display:flex;gap:1.6rem;font-size:.8rem;}
-.admin-nav a{color:#a9a6bb;text-decoration:none;font-weight:600;padding-bottom:.2rem;border-bottom:2px solid transparent;}
-.admin-nav a.active{color:#fff;border-color:var(--majorelle-light);}
-.admin-nav a:hover{color:#fff;}
-.logout-btn{background:none;border:1px solid rgba(255,255,255,.3);color:#fff;padding:.45rem .9rem;border-radius:2px;font-size:.75rem;cursor:pointer;}
-.logout-btn:hover{background:rgba(255,255,255,.08);}
-
-.admin-body{max-width:1240px;margin:0 auto;padding:2.2rem 2rem 4rem;}
-.page-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;margin-bottom:1.6rem;}
-.page-head .eyebrow{font-family:'IBM Plex Mono';font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--majorelle);margin-bottom:.4rem;}
-.page-head h1{font-size:1.5rem;}
-.stats-row{display:flex;gap:1rem;margin-bottom:1.6rem;flex-wrap:wrap;}
-.stat-box{background:var(--white);border:1px solid var(--line);padding:1rem 1.3rem;min-width:140px;}
-.stat-box .n{font-family:'IBM Plex Mono';font-weight:700;font-size:1.5rem;color:var(--majorelle);}
-.stat-box .l{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:.2rem;}
-
-.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.65rem 1.2rem;font-size:.82rem;font-weight:700;border:none;border-radius:2px;cursor:pointer;text-decoration:none;letter-spacing:.01em;}
-.btn-primary{background:var(--majorelle);color:#fff;}
-.btn-primary:hover{background:#2233b8;}
-.btn-ghost{background:var(--white);color:var(--ink);border:1px solid var(--line);}
-.btn-ghost:hover{border-color:var(--majorelle);color:var(--majorelle);}
-.btn-danger{background:var(--white);color:var(--red);border:1px solid var(--red);}
-.btn-danger:hover{background:var(--red);color:#fff;}
-.btn-teal{background:var(--teal);color:#fff;}
-.btn-teal:hover{background:#15624a;}
-.btn-sm{padding:.4rem .7rem;font-size:.72rem;}
-.btn:disabled{opacity:.5;cursor:default;}
-
-.panel{background:var(--white);border:1px solid var(--line);margin-bottom:1.6rem;}
-.panel-head{padding:1rem 1.4rem;border-bottom:1px solid var(--line);font-weight:700;font-size:.9rem;display:flex;justify-content:space-between;align-items:center;}
-.panel-body{padding:1.4rem;}
-.form-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1rem;}
-.form-grid label{font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;display:block;margin-bottom:.35rem;}
-.form-grid input, .form-grid textarea{width:100%;padding:.65rem .8rem;border:1px solid var(--line);border-radius:2px;font-size:.88rem;font-family:inherit;}
-.form-grid textarea{resize:vertical;min-height:70px;}
-.decision-toggle{display:flex;gap:.6rem;}
-.decision-toggle button{flex:1;padding:.65rem;border-radius:2px;font-size:.8rem;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--white);color:var(--muted);}
-.decision-toggle button.accept.active{background:var(--teal-soft);border-color:var(--teal);color:var(--teal);}
-.decision-toggle button.reject.active{background:#fbe4e1;border-color:var(--red);color:var(--red);}
-.decision-toggle button.hors-sujet.active{background:#f0e6f7;border-color:#9b59b6;color:#9b59b6;}
-.decision-toggle button.accepted-poster.active{background:var(--majorelle-soft);border-color:var(--majorelle);color:var(--majorelle);}
-.hors-sujet-official{background:var(--plaster);border:1px solid var(--line);border-radius:2px;padding:.65rem .8rem;color:var(--muted);font-size:.85rem;line-height:1.6;}
-.form-actions{display:flex;gap:.7rem;}
-.badge.hors-sujet{background:#f0e6f7;color:#9b59b6;}
-.badge.accepted-poster{background:var(--majorelle-soft);color:var(--majorelle);}
-
-.toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1rem;}
-.search-input{padding:.6rem .9rem;border:1px solid var(--line);border-radius:2px;font-size:.85rem;min-width:240px;}
-
-.paper-card{background:var(--white);border:1px solid var(--line);margin-bottom:1rem;}
-.paper-card.ready{background:rgba(56,113,193,0.15);border-color:#3871c1;}
-.paper-head{padding:1.1rem 1.4rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.8rem;border-bottom:1px solid var(--line);}
-.paper-head .pid{font-family:'IBM Plex Mono';font-size:.7rem;color:var(--majorelle);font-weight:700;letter-spacing:.03em;}
-.paper-head .ptitle{font-weight:700;font-size:.95rem;margin-top:.25rem;}
-.paper-head .pmeta{font-size:.78rem;color:var(--muted);margin-top:.2rem;}
-.paper-actions{display:flex;gap:.5rem;flex-wrap:wrap;}
-.paper-body{padding:1.1rem 1.4rem;}
-.review-block{border-top:1px solid var(--line);padding:.8rem 0;font-size:.82rem;}
-.review-block:first-child{border-top:none;}
-.review-block .rmeta{display:flex;justify-content:space-between;font-weight:700;margin-bottom:.3rem;}
-.review-block .rcomment{color:var(--muted);white-space:pre-wrap;}
-.badge{display:inline-block;padding:.2rem .6rem;border-radius:10px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;}
-.badge.pending{background:var(--majorelle-soft);color:var(--majorelle);}
-.badge.done{background:var(--teal-soft);color:var(--teal);}
-.badge.accepted{background:var(--teal-soft);color:var(--teal);}
-.badge.rejected{background:#fbe4e1;color:var(--red);}
-.empty-msg{color:var(--muted);text-align:center;padding:2.5rem 1rem;font-size:.85rem;}
-.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--ink);color:#fff;padding:.85rem 1.3rem;border-radius:3px;font-size:.85rem;box-shadow:0 8px 20px rgba(0,0,0,.25);opacity:0;transform:translateY(12px);transition:opacity .2s,transform .2s;z-index:999;max-width:360px;}
-.toast.show{opacity:1;transform:translateY(0);}
-.toast.err{background:var(--red);}
+  .form-container{background:var(--card-bg);border-radius:12px;padding:1.5rem;border:1px solid var(--border);margin-bottom:1.5rem;}
+  .form-title{font-size:1rem;font-weight:700;color:var(--white);margin-bottom:1.2rem;padding-bottom:10px;border-bottom:2px solid var(--sky-blue);display:flex;align-items:center;gap:8px;}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+  .form-group{display:flex;flex-direction:column;gap:6px;}
+  .form-group.full{grid-column:1/-1;}
+  .form-group label{font-size:0.78rem;font-weight:700;color:var(--sky-blue);text-transform:uppercase;letter-spacing:1px;}
+  .form-group input,.form-group textarea{padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:0.9rem;font-family:inherit;outline:none;background:var(--input-bg);color:var(--white);transition:border-color 0.2s;}
+  .form-group input::placeholder,.form-group textarea::placeholder{color:var(--muted);}
+  .form-group input:focus,.form-group textarea:focus{border-color:var(--sky-blue);}
+  .form-group textarea{resize:vertical;min-height:70px;}
+  .decision-label{font-size:0.78rem;font-weight:700;color:var(--sky-blue);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+  .decision-row{display:flex;gap:10px;flex-wrap:wrap;}
+  .decision-btn{flex:1;padding:12px;border:2px solid var(--border);border-radius:8px;font-size:0.9rem;font-family:inherit;font-weight:700;cursor:pointer;background:var(--input-bg);color:var(--muted);transition:all 0.2s;min-width:140px;}
+  .decision-btn:hover{border-color:var(--sky-blue);color:var(--white);}
+  .decision-btn.accepted{border-color:#1c7a5c;background:rgba(28,122,92,0.1);color:#1c7a5c;}
+  .decision-btn.rejected{border-color:#d13a2f;background:rgba(209,58,47,0.1);color:#d13a2f;}
+  .decision-btn.horssujet{border-color:#5b584f;background:rgba(91,88,79,0.1);color:#5b584f;}
+  .decision-btn.acceptedposter{border-color:#2b3fe0;background:rgba(43,63,224,0.1);color:#2b3fe0;}
+  .hors-sujet-official{background:var(--input-bg);border:1.5px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--muted);font-size:0.85rem;line-height:1.6;}
+  .btn-row{display:flex;gap:10px;margin-top:16px;justify-content:flex-end;flex-wrap:wrap;}
+  .btn{padding:10px 20px;border:none;border-radius:8px;font-size:0.9rem;font-family:inherit;font-weight:600;cursor:pointer;}
+  .btn-sky{background:var(--sky-blue);color:#ffffff;}
+  .btn-sky:hover{background:var(--mid-blue);}
+  .btn-outline{background:transparent;color:var(--muted);border:1.5px solid var(--border);}
+  .btn-outline:hover{background:var(--border);color:var(--white);}
+  .controls{background:var(--card-bg);border-radius:10px;padding:1.25rem;border:1px solid var(--border);margin-bottom:1rem;display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
+  .search-input{flex:1;min-width:200px;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:0.95rem;font-family:inherit;outline:none;background:var(--input-bg);color:var(--white);}
+  .search-input::placeholder{color:var(--muted);}
+  .search-input:focus{border-color:var(--sky-blue);}
+  .papers-grid{display:grid;gap:12px;}
+  .paper-card{background:var(--card-bg);border-radius:10px;border:1px solid var(--border);padding:1.25rem;transition:border-color 0.2s,box-shadow 0.2s;}
+  .paper-card.ready{background:rgba(56,113,193,0.12);border-color:#3871c1;}
+  .paper-card:hover{border-color:var(--sky-blue);box-shadow:0 4px 20px rgba(43,63,224,0.08);}
+  .paper-card-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;gap:12px;}
+  .paper-id{font-size:0.72rem;font-weight:700;color:var(--sky-blue);letter-spacing:1px;text-transform:uppercase;}
+  .paper-title{font-size:0.95rem;font-weight:700;color:var(--white);margin-top:2px;}
+  .paper-email{font-size:0.82rem;color:var(--muted);margin-top:4px;}
+  .paper-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+  .meta-badge{font-size:0.72rem;padding:4px 12px;border-radius:20px;font-weight:700;border:1px solid;}
+  .meta-ith{background:rgba(124,140,255,0.12);color:#5f6fe0;border-color:rgba(124,140,255,0.35);}
+  .status-badge{font-size:0.72rem;padding:5px 14px;border-radius:20px;font-weight:700;white-space:nowrap;border:1px solid;}
+  .status-pending{background:rgba(124,140,255,0.12);color:#5f6fe0;border-color:rgba(124,140,255,0.35);}
+  .status-complete{background:rgba(56,113,193,0.15);color:#3871c1;border-color:rgba(56,113,193,0.5);}
+  .status-sent-accepted{background:rgba(28,122,92,0.12);color:#1c7a5c;border-color:rgba(28,122,92,0.4);}
+  .status-sent-rejected{background:rgba(209,58,47,0.1);color:#d13a2f;border-color:rgba(209,58,47,0.3);}
+  .status-sent-horssujet{background:rgba(91,88,79,0.12);color:#5b584f;border-color:rgba(91,88,79,0.4);}
+  .status-sent-acceptedposter{background:rgba(43,63,224,0.1);color:#2b3fe0;border-color:rgba(43,63,224,0.4);}
+  .reviews-list{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+  .review-item{background:#faf9f7;border-radius:8px;padding:10px 14px;border:1px solid var(--border);}
+  .review-item-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px;}
+  .review-num{font-size:0.72rem;font-weight:700;color:var(--sky-blue);text-transform:uppercase;}
+  .review-score{font-size:0.78rem;font-weight:700;}
+  .review-comment{font-size:0.82rem;color:var(--muted);white-space:pre-wrap;line-height:1.5;}
+  .review-empty{font-size:0.8rem;color:var(--muted);font-style:italic;}
+  .paper-actions{display:flex;gap:8px;margin-top:12px;justify-content:flex-end;flex-wrap:wrap;}
+  .action-btn{padding:8px 16px;border-radius:6px;font-size:0.82rem;font-family:inherit;font-weight:700;cursor:pointer;border:none;}
+  .action-view{background:var(--mid-blue);color:#ffffff;}
+  .action-view:hover{background:var(--sky-blue);}
+  .action-send{background:rgba(28,122,92,0.12);color:#1c7a5c;border:1px solid rgba(28,122,92,0.35);}
+  .action-send:hover{background:rgba(28,122,92,0.22);}
+  .action-delete{background:rgba(209,58,47,0.08);color:#d13a2f;border:1px solid rgba(209,58,47,0.3);border-radius:6px;padding:7px 12px;font-size:0.82rem;cursor:pointer;font-weight:700;}
+  .action-delete:hover{background:rgba(209,58,47,0.18);}
+  .empty-state{text-align:center;padding:3rem;color:var(--muted);}
+  .loading{text-align:center;padding:2rem;color:var(--muted);}
+  #toast{position:fixed;bottom:2rem;right:2rem;padding:12px 20px;border-radius:8px;font-size:0.9rem;font-weight:600;color:#ffffff;z-index:9999;transform:translateY(100px);opacity:0;transition:all 0.3s;max-width:320px;}
+  #toast.show{transform:translateY(0);opacity:1;}
+  #toast.success{background:#1c7a5c;}
+  #toast.error{background:#d13a2f;}
+  #toast.info{background:var(--sky-blue);}
+  @media(max-width:640px){
+    .stats-grid{grid-template-columns:repeat(2,1fr);}
+    .form-grid{grid-template-columns:1fr;}
+    .topbar{padding:1rem;}
+    .container{padding:1rem;}
+  }
 </style>
 </head>
 <body>
 
 <div id="login-screen">
-  <div class="login-card">
-    <div class="kicker">AINETEC 2027 — Admin</div>
-    <h1>Sign in to continue</h1>
-    <div id="login-error"></div>
-    <label for="email-input">Email</label>
-    <input id="email-input" type="email" autocomplete="username" placeholder="you@example.com">
-    <label for="pwd-input">Password</label>
-    <input id="pwd-input" type="password" autocomplete="current-password" placeholder="••••••••">
-    <button id="login-btn" onclick="checkLogin()">Access</button>
+  <div class="login-box">
+    <div class="lock-icon"><svg viewBox="0 0 24 24"><path d="M12 1C9.24 1 7 3.24 7 6v2H5c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2h-2V6c0-2.76-2.24-5-5-5zm0 2c1.66 0 3 1.34 3 3v2H9V6c0-1.66 1.34-3 3-3zm0 9c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2z"/></svg></div>
+    <div class="logo-title">AINETEC <span style="color:var(--orange)">2027</span></div>
+    <div class="logo-sub">Paper Review Management — Restricted Access</div>
+    <input type="email" id="email-input" placeholder="Email" onkeydown="if(event.key==='Enter')document.getElementById('pwd-input').focus()"/>
+    <input type="password" id="pwd-input" placeholder="Password" onkeydown="if(event.key==='Enter')checkLogin()"/>
+    <button class="login-btn" id="login-btn" onclick="checkLogin()">Access</button>
+    <div class="login-error" id="login-error">Incorrect email or password</div>
   </div>
 </div>
 
 <div id="main-app">
-  <div class="admin-topbar">
-    <div class="brand">AINETEC <b>2027</b> <span class="tag">ADMIN</span></div>
-    <div class="admin-nav">
-      <a href="assignments.html">Assignments</a>
-      <a href="review.html" class="active">Reviewing Papers</a>
-      <a href="reviewers.html">Reviewers</a>
-      <a href="Attestations.html">Attestations</a>
+  <div class="topbar">
+    <div class="topbar-title">AINETEC <span>2027</span> — Paper Review Management</div>
+    <div class="topbar-right">
+      <a href="assignments.html" class="assignments-link" style="background:var(--mid-blue);">📋 Assignments</a>
+      <a href="review.html" class="admin-link" style="background:#1c7a5c;">📄 Reviewing Papers</a>
+      <a href="reviewers.html" class="admin-link" style="background:var(--mid-blue);">👥 Reviewers</a>
+      <a href="Attestations.html" class="admin-link" style="background:var(--mid-blue);">🏅 Attestations</a>
+      <button class="logout-btn" onclick="logout()">Logout</button>
     </div>
-    <button class="logout-btn" onclick="logout()">Log out</button>
   </div>
 
-  <div class="admin-body">
-    <div class="page-head">
-      <div>
-        <div class="eyebrow">Peer Review</div>
-        <h1>Reviewing Papers</h1>
-      </div>
-      <div style="display:flex;gap:.6rem;">
-        <button class="btn btn-primary" onclick="exportDecisionsExcel()">📥 Télécharger le rapport Excel</button>
-      </div>
+  <div class="container">
+
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card total"><div class="num" id="stat-total">0</div><div class="lbl">Total Papers</div></div>
+      <div class="stat-card pending"><div class="num" id="stat-ready">0</div><div class="lbl">Ready for decision</div></div>
+      <div class="stat-card accepted"><div class="num" id="stat-accepted">0</div><div class="lbl">Accepted</div></div>
+      <div class="stat-card rejected"><div class="num" id="stat-rejected">0</div><div class="lbl">Rejected</div></div>
     </div>
 
-    <div class="stats-row">
-      <div class="stat-box"><div class="n" id="stat-total">0</div><div class="l">Papers</div></div>
-      <div class="stat-box"><div class="n" id="stat-ready">0</div><div class="l">Ready for decision</div></div>
-      <div class="stat-box"><div class="n" id="stat-accepted">0</div><div class="l">Accepted</div></div>
-      <div class="stat-box"><div class="n" id="stat-rejected">0</div><div class="l">Rejected</div></div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:1rem;">
+      <button class="btn btn-sky" onclick="exportDecisionsExcel()">📥 Download Excel report</button>
     </div>
 
-    <div class="panel" id="paper-form-panel" style="display:none;">
-      <div class="panel-head">
-        <span id="paper-form-title">Add Paper</span>
-        <button class="btn btn-ghost btn-sm" onclick="closePaperForm()">Cancel</button>
-      </div>
-      <div class="panel-body">
-        <div class="form-grid">
-          <div><label>Paper ID</label><input id="pf-paper-id" type="text"></div>
-          <div><label>Author email</label><input id="pf-email" type="email"></div>
-          <div><label>iThenticate similarity (%)</label><input id="pf-ithenticate" type="number" step="0.1" min="0" max="100"></div>
-          <div style="grid-column:span 3;"><label>Title</label><input id="pf-titre" type="text"></div>
-          <div style="grid-column:span 3;">
-            <label>Decision</label>
-            <div class="decision-toggle">
-              <button type="button" class="accept" id="btn-accept" onclick="setDecision('Accepted')">Accepted</button>
-              <button type="button" class="reject" id="btn-reject" onclick="setDecision('Rejected')">Rejected</button>
-              <button type="button" class="hors-sujet" id="btn-hors-sujet" onclick="setDecision('Hors_Sujet')">🚫 Hors Sujet</button>
-              <button type="button" class="accepted-poster" id="btn-accepted-poster" onclick="setDecision('Accepted_Poster')">📋 Accepted (Poster)</button>
-            </div>
-          </div>
-          <div style="grid-column:span 3;display:none;" id="hors-sujet-block">
-            <label>Official message sent (fixed)</label>
-            <div class="hors-sujet-official">After careful review, we regret to inform you that your paper does not fall within the scope of AINETEC 2027. We encourage you to submit your work to a more suitable venue.</div>
-            <label style="margin-top:.6rem;">Optional chair remark (appended to the official message)</label>
-            <textarea id="pf-hors-sujet-remark" placeholder="Optional — appended at the end of the official message if filled in"></textarea>
+    <!-- FORM (Edit only — papers are created via CMT Excel import on Assignments) -->
+    <div class="form-container" id="paper-form-panel" style="display:none;">
+      <div class="form-title" id="paper-form-title">✏️ Edit Paper</div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Paper ID</label>
+          <input type="text" id="pf-paper-id" disabled/>
+        </div>
+        <div class="form-group">
+          <label>Author Email</label>
+          <input type="email" id="pf-email"/>
+        </div>
+        <div class="form-group full">
+          <label>Paper Title</label>
+          <input type="text" id="pf-titre"/>
+        </div>
+        <div class="form-group">
+          <label>iThenticate Similarity (%)</label>
+          <input type="number" id="pf-ithenticate" step="0.1" min="0" max="100"/>
+        </div>
+        <div class="form-group full">
+          <div class="decision-label">Decision</div>
+          <div class="decision-row">
+            <button class="decision-btn" id="btn-accept" onclick="setDecision('Accepted')">✅ Accepted</button>
+            <button class="decision-btn" id="btn-reject" onclick="setDecision('Rejected')">❌ Rejected</button>
+            <button class="decision-btn" id="btn-hors-sujet" onclick="setDecision('Hors_Sujet')">🚫 Hors Sujet</button>
+            <button class="decision-btn" id="btn-accepted-poster" onclick="setDecision('Accepted_Poster')">📋 Accepted (Poster)</button>
           </div>
         </div>
-        <div class="form-actions">
-          <button class="btn btn-primary" onclick="savePaper()">Save</button>
-          <button class="btn" id="save-send-btn" style="display:none;background:#9b59b6;color:#fff;" onclick="saveAndSendHorsSujet()">📧 Save and Send</button>
+        <div class="form-group full" id="hors-sujet-block" style="display:none;">
+          <label>Official message sent (fixed)</label>
+          <div class="hors-sujet-official">After careful review, we regret to inform you that your paper does not fall within the scope of AINETEC 2027. We encourage you to submit your work to a more suitable venue.</div>
+          <label style="margin-top:10px;">Optional chair remark (appended to the official message)</label>
+          <textarea id="pf-hors-sujet-remark" placeholder="Optional — appended at the end of the official message if filled in"></textarea>
         </div>
+      </div>
+
+      <p style="color:var(--muted);font-size:0.82rem;">
+        ℹ️ Reviewer scores and comments aren't entered here — they arrive automatically once each reviewer submits their review from their personal link. You'll see them appear under the paper below as they come in.
+      </p>
+
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="closePaperForm()">Cancel</button>
+        <button class="btn btn-sky" id="save-btn" onclick="savePaper()">Save</button>
+        <button class="btn" id="save-send-btn" style="display:none;background:#5b584f;color:#fff;" onclick="saveAndSendHorsSujet()">📧 Save and Send</button>
       </div>
     </div>
 
-    <div class="toolbar">
-      <input class="search-input" id="search-input" type="text" placeholder="Search by paper ID, title or author…" oninput="renderPapers()">
+    <!-- FILTERS -->
+    <div class="controls">
+      <input type="text" class="search-input" id="search-input" placeholder="Search by ID, title or author..." oninput="renderPapers()"/>
     </div>
 
-    <div id="papers-list"></div>
+    <!-- PAPERS LIST -->
+    <div class="papers-grid" id="papers-grid">
+      <div class="loading">Loading papers...</div>
+    </div>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
@@ -206,18 +234,11 @@ let papers = [];
 let editingPaperId = null;
 let currentDecision = null;
 
-function showToast(msg, isErr) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.className = 'toast show' + (isErr ? ' err' : '');
-  setTimeout(() => t.classList.remove('show'), 3600);
-}
-
 async function checkLogin() {
   const email = document.getElementById('email-input').value.trim();
   const pwd = document.getElementById('pwd-input').value;
   const btn = document.getElementById('login-btn');
-  btn.disabled = true; btn.textContent = 'Signing in…';
+  btn.disabled = true; btn.textContent = 'Signing in...';
   const { error } = await sb.auth.signInWithPassword({ email, password: pwd });
   btn.disabled = false; btn.textContent = 'Access';
   if (error) {
@@ -251,17 +272,10 @@ async function loadPapers() {
     .from('papers')
     .select('id, paper_id, titre, email_auteur, nom_auteur, prenom_auteur, ithenticate, decision, decision_remark, statut, date_envoi_decision, assignments(id, num_reviewer, score, commentaire, statut, reviewer:reviewers(nom, prenom, email))')
     .order('created_at');
-  if (error) { showToast(error.message, true); return; }
+  if (error) { showToast(error.message, 'error'); return; }
   papers = data || [];
   renderStats();
   renderPapers();
-}
-
-function renderStats() {
-  document.getElementById('stat-total').textContent = papers.length;
-  document.getElementById('stat-ready').textContent = papers.filter(p => computeReady(p) && p.statut !== 'Envoyé').length;
-  document.getElementById('stat-accepted').textContent = papers.filter(p => p.decision === 'Accepted').length;
-  document.getElementById('stat-rejected').textContent = papers.filter(p => p.decision === 'Rejected').length;
 }
 
 function computeReady(p) {
@@ -273,49 +287,79 @@ function computeReady(p) {
     && p.ithenticate !== null && p.ithenticate !== undefined;
 }
 
-function renderPapers() {
-  const q = document.getElementById('search-input').value.trim().toLowerCase();
-  const list = document.getElementById('papers-list');
-  const filtered = papers.filter(p =>
-    !q || `${p.paper_id} ${p.titre} ${p.email_auteur}`.toLowerCase().includes(q)
-  );
-  if (!filtered.length) {
-    list.innerHTML = '<div class="panel"><div class="empty-msg">No papers found.</div></div>';
-    return;
+function decisionMeta(decision) {
+  if (decision === 'Accepted') return { icon: '✅', label: 'Accepted', bg: 'rgba(28,122,92,0.1)', color: '#1c7a5c', border: 'rgba(28,122,92,0.3)' };
+  if (decision === 'Hors_Sujet') return { icon: '🚫', label: 'Hors Sujet', bg: 'rgba(91,88,79,0.1)', color: '#5b584f', border: 'rgba(91,88,79,0.3)' };
+  if (decision === 'Accepted_Poster') return { icon: '📋', label: 'Accepted (Poster)', bg: 'rgba(43,63,224,0.1)', color: '#2b3fe0', border: 'rgba(43,63,224,0.3)' };
+  return { icon: '❌', label: 'Rejected', bg: 'rgba(209,58,47,0.1)', color: '#d13a2f', border: 'rgba(209,58,47,0.3)' };
+}
+
+function getStatusBadge(p) {
+  if (p.statut === 'Envoyé') {
+    if (p.decision === 'Accepted') return '<span class="status-badge status-sent-accepted">✅ Sent — Accepted</span>';
+    if (p.decision === 'Hors_Sujet') return '<span class="status-badge status-sent-horssujet">🚫 Sent — Hors Sujet</span>';
+    if (p.decision === 'Accepted_Poster') return '<span class="status-badge status-sent-acceptedposter">📋 Sent — Poster</span>';
+    return '<span class="status-badge status-sent-rejected">❌ Sent — Rejected</span>';
   }
-  list.innerHTML = filtered.map(p => {
+  if (computeReady(p)) return '<span class="status-badge status-complete">📋 Ready to Send</span>';
+  return '<span class="status-badge status-pending">⏳ Pending</span>';
+}
+
+function renderStats() {
+  document.getElementById('stat-total').textContent = papers.length;
+  document.getElementById('stat-ready').textContent = papers.filter(p => computeReady(p) && p.statut !== 'Envoyé').length;
+  document.getElementById('stat-accepted').textContent = papers.filter(p => p.decision === 'Accepted').length;
+  document.getElementById('stat-rejected').textContent = papers.filter(p => p.decision === 'Rejected').length;
+}
+
+function renderPapers() {
+  const search = document.getElementById('search-input').value.toLowerCase();
+  const grid = document.getElementById('papers-grid');
+  let filtered = papers.filter(p =>
+    (p.paper_id||'').toString().toLowerCase().includes(search) ||
+    (p.titre||'').toLowerCase().includes(search) ||
+    (p.email_auteur||'').toLowerCase().includes(search)
+  );
+  if (filtered.length === 0) { grid.innerHTML = '<div class="empty-state">No papers found</div>'; return; }
+  grid.innerHTML = filtered.map(p => {
     const assigns = p.assignments || [];
     const ready = computeReady(p);
-    const sent = p.statut === 'Envoyé';
     return `
-    <div class="paper-card ${ready ? 'ready' : ''}">
-      <div class="paper-head">
-        <div>
-          <div class="pid">${escapeHtml(p.paper_id)}</div>
-          <div class="ptitle">${escapeHtml(p.titre)}</div>
-          <div class="pmeta">${escapeHtml(p.email_auteur)} — iThenticate: ${p.ithenticate !== null && p.ithenticate !== undefined ? p.ithenticate + '%' : '—'}
-            ${p.decision ? `<span class="badge ${p.decision === 'Accepted' ? 'accepted' : p.decision === 'Hors_Sujet' ? 'hors-sujet' : p.decision === 'Accepted_Poster' ? 'accepted-poster' : 'rejected'}">${p.decision === 'Hors_Sujet' ? '🚫 Hors Sujet' : p.decision === 'Accepted_Poster' ? '📋 Accepted (Poster)' : p.decision}</span>` : ''}
-            ${sent ? '<span class="badge done">Sent</span>' : ''}
-          </div>
+<div class="paper-card ${ready ? 'ready' : ''}">
+      <div class="paper-card-header">
+        <div style="flex:1">
+          <div class="paper-id">Paper ID: ${escapeHtml(p.paper_id)}</div>
+          <div class="paper-title">${escapeHtml(p.titre)}</div>
+          <div class="paper-email">📧 ${escapeHtml(p.email_auteur)}</div>
         </div>
-        <div class="paper-actions">
-          <button class="btn btn-ghost btn-sm" onclick="editPaper('${p.id}')">Edit</button>
-          <button class="btn btn-teal btn-sm" onclick="sendDecision('${p.id}')" ${ready ? '' : 'disabled'}>Send Decision</button>
-          <button class="btn btn-danger btn-sm" onclick="deletePaper('${p.id}')">Delete</button>
-        </div>
+        ${getStatusBadge(p)}
       </div>
-      <div class="paper-body">
-        ${assigns.length ? assigns.map(a => `
-          <div class="review-block">
-            <div class="rmeta"><span>Reviewer ${a.num_reviewer} — ${escapeHtml(a.reviewer.prenom)} ${escapeHtml(a.reviewer.nom)}</span>
-              <span class="badge ${a.statut === 'Review reçue' ? 'done' : 'pending'}">${a.score || a.statut}</span>
+      <div class="paper-meta">
+        ${p.ithenticate !== null && p.ithenticate !== undefined ? `<span class="meta-badge meta-ith">iThenticate: ${p.ithenticate}%</span>` : ''}
+        ${p.decision ? (() => { const m = decisionMeta(p.decision); return `<span class="meta-badge" style="background:${m.bg};color:${m.color};border-color:${m.border}">${m.icon} ${m.label}</span>`; })() : ''}
+      </div>
+      <div class="reviews-list">
+        ${assigns.length === 0 ? '<div class="review-empty">No reviewer assigned for this paper (see Assignments)</div>' : assigns.map(a => `
+          <div class="review-item">
+            <div class="review-item-head">
+              <span class="review-num">Reviewer ${a.num_reviewer}${a.reviewer ? ' — ' + escapeHtml((a.reviewer.nom + ' ' + a.reviewer.prenom).trim()) : ''}</span>
+              ${a.statut === 'Review reçue'
+                ? `<span class="review-score" style="color:${(a.score||'').includes('Reject')?'#d13a2f':'#1c7a5c'}">${escapeHtml(a.score||'')}</span>`
+                : `<span class="review-score" style="color:#5f6fe0">⏳ Pending</span>`}
             </div>
-            <div class="rcomment">${a.commentaire ? escapeHtml(a.commentaire) : 'No review submitted yet.'}</div>
+            ${a.commentaire ? `<div class="review-comment">${escapeHtml(a.commentaire)}</div>` : ''}
           </div>
-        `).join('') : '<div class="empty-msg" style="padding:1rem 0;">No reviewers assigned yet — assign some on the Assignments page.</div>'}
+        `).join('')}
       </div>
-    </div>
-  `;
+      <div class="paper-actions">
+<button class="action-btn action-view" onclick="editPaper('${p.id}')">✏️ Edit</button>
+<button class="action-btn" style="background:var(--sky-blue);color:#ffffff;" onclick="exportPaperReviewsExcel('${p.id}')">📊 Export Excel</button>
+<button class="action-btn action-send" onclick="sendDecision('${p.id}')">
+          ${p.statut==='Envoyé'?'🔁 Resend':'📧 Send Decision'}
+        </button>
+        <button class="action-delete" onclick="deletePaper('${p.id}')">🗑</button>
+      </div>
+    </div>`;
   }).join('');
 }
 
@@ -326,107 +370,155 @@ function editPaper(id) {
   if (!p) return;
   editingPaperId = id;
   currentDecision = p.decision || null;
-  document.getElementById('paper-form-title').textContent = 'Edit Paper';
-  document.getElementById('pf-paper-id').value = p.paper_id;
-  document.getElementById('pf-email').value = p.email_auteur;
+  document.getElementById('paper-form-title').textContent = '✏️ Edit Paper — ' + p.paper_id;
+  document.getElementById('pf-paper-id').value = p.paper_id || '';
+  document.getElementById('pf-email').value = p.email_auteur || '';
   document.getElementById('pf-ithenticate').value = p.ithenticate ?? '';
-  document.getElementById('pf-titre').value = p.titre;
+  document.getElementById('pf-titre').value = p.titre || '';
   document.getElementById('pf-hors-sujet-remark').value = p.decision_remark || '';
   updateDecisionButtons();
   document.getElementById('paper-form-panel').style.display = 'block';
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({top: 0, behavior: 'smooth'});
 }
 
 function setDecision(val) {
-  currentDecision = currentDecision === val ? null : val;
+  currentDecision = val;
   updateDecisionButtons();
 }
 function updateDecisionButtons() {
-  document.getElementById('btn-accept').classList.toggle('active', currentDecision === 'Accepted');
-  document.getElementById('btn-reject').classList.toggle('active', currentDecision === 'Rejected');
-  document.getElementById('btn-hors-sujet').classList.toggle('active', currentDecision === 'Hors_Sujet');
-  document.getElementById('btn-accepted-poster').classList.toggle('active', currentDecision === 'Accepted_Poster');
+  document.getElementById('btn-accept').className = 'decision-btn' + (currentDecision === 'Accepted' ? ' accepted' : '');
+  document.getElementById('btn-reject').className = 'decision-btn' + (currentDecision === 'Rejected' ? ' rejected' : '');
+  document.getElementById('btn-hors-sujet').className = 'decision-btn' + (currentDecision === 'Hors_Sujet' ? ' horssujet' : '');
+  document.getElementById('btn-accepted-poster').className = 'decision-btn' + (currentDecision === 'Accepted_Poster' ? ' acceptedposter' : '');
   document.getElementById('hors-sujet-block').style.display = currentDecision === 'Hors_Sujet' ? 'block' : 'none';
-  document.getElementById('save-send-btn').style.display = currentDecision === 'Hors_Sujet' ? 'inline-flex' : 'none';
+  document.getElementById('save-send-btn').style.display = currentDecision === 'Hors_Sujet' ? 'inline-block' : 'none';
 }
 
 async function savePaper() {
-  const paper_id = document.getElementById('pf-paper-id').value.trim();
   const email_auteur = document.getElementById('pf-email').value.trim();
   const titre = document.getElementById('pf-titre').value.trim();
   const ithenticateRaw = document.getElementById('pf-ithenticate').value;
   const ithenticate = ithenticateRaw === '' ? null : Number(ithenticateRaw);
-  if (!paper_id || !email_auteur || !titre) { showToast('Paper ID, author email and title are required.', true); return; }
+  if (!email_auteur || !titre) { showToast('Author email and title are required!', 'error'); return; }
+  if (!editingPaperId) return;
 
   const payload = {
-    paper_id, email_auteur, titre, ithenticate, decision: currentDecision,
+    email_auteur, titre, ithenticate, decision: currentDecision,
     decision_remark: document.getElementById('pf-hors-sujet-remark').value.trim() || null,
   };
-  const { error } = editingPaperId
-    ? await sb.from('papers').update(payload).eq('id', editingPaperId)
-    : await sb.from('papers').insert(payload);
-  if (error) { showToast(error.message, true); return; }
-  showToast(editingPaperId ? 'Paper updated.' : 'Paper added.');
-  closePaperForm();
-  loadPapers();
+  const btn = document.getElementById('save-btn');
+  btn.textContent = 'Saving...'; btn.disabled = true;
+  try {
+    const { error } = await sb.from('papers').update(payload).eq('id', editingPaperId);
+    if (error) throw error;
+    showToast('Paper updated!', 'success');
+    closePaperForm();
+    await loadPapers();
+  } catch(e) { showToast('Error: ' + e.message, 'error'); }
+  btn.textContent = 'Save'; btn.disabled = false;
 }
 
 async function saveAndSendHorsSujet() {
-  const paper_id = document.getElementById('pf-paper-id').value.trim();
+  if (!editingPaperId) return;
   const email_auteur = document.getElementById('pf-email').value.trim();
   const titre = document.getElementById('pf-titre').value.trim();
   const ithenticateRaw = document.getElementById('pf-ithenticate').value;
   const ithenticate = ithenticateRaw === '' ? null : Number(ithenticateRaw);
-  if (!paper_id || !email_auteur || !titre) { showToast('Paper ID, author email and title are required.', true); return; }
-  if (!confirm(`Save this paper as "Hors Sujet" and send the email to ${email_auteur} right away?`)) return;
+  if (!email_auteur || !titre) { showToast('Author email and title are required!', 'error'); return; }
+  if (!confirm('Save this paper as "Hors Sujet" and send the email to ' + email_auteur + ' right away?')) return;
 
   const payload = {
-    paper_id, email_auteur, titre, ithenticate, decision: 'Hors_Sujet',
+    email_auteur, titre, ithenticate, decision: 'Hors_Sujet',
     decision_remark: document.getElementById('pf-hors-sujet-remark').value.trim() || null,
   };
   const btn = document.getElementById('save-send-btn');
-  btn.disabled = true; btn.textContent = 'Sending…';
+  btn.textContent = 'Sending...'; btn.disabled = true;
   try {
-    let id = editingPaperId;
-    if (id) {
-      const { error } = await sb.from('papers').update(payload).eq('id', id);
-      if (error) throw error;
-    } else {
-      const { data, error } = await sb.from('papers').insert(payload).select('id').single();
-      if (error) throw error;
-      id = data.id;
-    }
-    const { data: sendData, error: sendError } = await sb.functions.invoke('send-email', { body: { action: 'sendDecision', paperId: id } });
+    const { error } = await sb.from('papers').update(payload).eq('id', editingPaperId);
+    if (error) throw error;
+    const { data: sendData, error: sendError } = await sb.functions.invoke('send-email', { body: { action: 'sendDecision', paperId: editingPaperId } });
     if (sendError) throw sendError;
     if (!sendData || !sendData.succes) throw new Error((sendData && sendData.message) || 'Unknown error');
     closePaperForm();
     await loadPapers();
-    showToast('Paper saved and email sent to ' + email_auteur + '.');
-  } catch (e) { showToast('Error: ' + e.message, true); }
-  btn.disabled = false; btn.textContent = '📧 Save and Send';
+    showToast('Paper saved and email sent to ' + email_auteur + '!', 'success');
+  } catch(e) { showToast('Error: ' + e.message, 'error'); }
+  btn.textContent = '📧 Save and Send'; btn.disabled = false;
+}
+
+function exportPaperReviewsExcel(id) {
+  const p = papers.find(x => x.id == id);
+  if (!p) return;
+
+  const rows = [
+    ['Paper ID', p.paper_id],
+    ['Title', p.titre],
+    ['Author', (p.prenom_auteur || p.nom_auteur) ? (p.prenom_auteur + ' ' + p.nom_auteur).trim() : ''],
+    ['Author email', p.email_auteur],
+    ['Decision', p.decision || ''],
+    ['iThenticate (%)', p.ithenticate ?? ''],
+    [],
+  ];
+
+  const assigns = p.assignments || [];
+  if (assigns.length === 0) {
+    rows.push(['No reviewer assigned']);
+  }
+  assigns.forEach(a => {
+    rows.push([`Reviewer ${a.num_reviewer}`]);
+    rows.push(['Name', a.reviewer ? (a.reviewer.prenom + ' ' + a.reviewer.nom).trim() : '']);
+    rows.push(['Email', a.reviewer ? a.reviewer.email : '']);
+    rows.push(['Score', a.score || '']);
+    rows.push(['Comment', a.commentaire || '']);
+    rows.push([]);
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [{ wch: 20 }, { wch: 70 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Reviews');
+  XLSX.writeFile(wb, `AINETEC2027_reviews_${p.paper_id}.xlsx`);
 }
 
 async function deletePaper(id) {
-  if (!confirm('Delete this paper? All its assignments will also be removed.')) return;
-  const { error } = await sb.from('papers').delete().eq('id', id);
-  if (error) { showToast(error.message, true); return; }
-  showToast('Paper deleted.');
-  loadPapers();
+  const p = papers.find(x => x.id == id);
+  if (!p || !confirm('Delete paper ' + p.paper_id + '?')) return;
+  try {
+    const { error } = await sb.from('papers').delete().eq('id', id);
+    if (error) throw error;
+    papers = papers.filter(x => x.id != id);
+    renderPapers(); renderStats();
+    showToast('Paper deleted!', 'info');
+  } catch(e) { showToast('Error: ' + e.message, 'error'); }
 }
 
 async function sendDecision(id) {
-  const p = papers.find(x => x.id === id);
-  const label = p.decision === 'Hors_Sujet' ? 'Hors Sujet' : p.decision;
-  if (!confirm(`Send the ${label} decision email to ${p.email_auteur}?`)) return;
-  showToast('Sending…');
-  const { data, error } = await sb.functions.invoke('send-email', { body: { action: 'sendDecision', paperId: id } });
-  if (error || !data?.succes) { showToast((data && data.message) || error.message, true); return; }
-  showToast(data.message);
-  loadPapers();
+  const p = papers.find(x => x.id == id);
+  if (!p) return;
+  if (!p.decision) { showToast('Please set a decision before sending!', 'error'); return; }
+  if (p.decision !== 'Hors_Sujet') {
+    const assigns = p.assignments || [];
+    const allSubmitted = assigns.length > 0 && assigns.every(a => a.statut === 'Review reçue');
+    const hasIthenticate = p.ithenticate !== null && p.ithenticate !== undefined;
+    if (!allSubmitted) { showToast('Please wait for all reviews before sending!', 'error'); return; }
+    if (!hasIthenticate) { showToast('Please enter the iThenticate similarity percentage before sending!', 'error'); return; }
+  }
+  const label = p.decision === 'Hors_Sujet' ? 'Hors Sujet' : p.decision === 'Accepted_Poster' ? 'Accepted (Poster)' : p.decision;
+  if (!confirm('Send ' + label + ' notification to ' + p.email_auteur + '?')) return;
+  showToast('Sending email...', 'info');
+  try {
+    const { data, error } = await sb.functions.invoke('send-email', {
+      body: { action: 'sendDecision', paperId: id }
+    });
+    if (error) throw error;
+    if (!data || !data.succes) throw new Error(data && data.message || 'Unknown error');
+    await loadPapers();
+    showToast('Email sent to ' + p.email_auteur + '!', 'success');
+  } catch(e) { showToast('Error: ' + e.message, 'error'); }
 }
 
 // =====================
-// RAPPORT EXCEL — 4 sheets par décision + 1 sheet Statistiques.
+// EXCEL REPORT — 4 decision sheets + 1 Statistics sheet.
 // =====================
 function exportDecisionsExcel() {
   const groups = { Accepted: [], Accepted_Poster: [], Rejected: [], Hors_Sujet: [] };
@@ -438,7 +530,7 @@ function exportDecisionsExcel() {
 
   const toRow = (p) => [p.paper_id, `${p.prenom_auteur || ''} ${p.nom_auteur || ''}`.trim(), p.email_auteur, p.titre];
   const buildSheet = (list) => {
-    const ws = XLSX.utils.aoa_to_sheet([["Paper ID", "Nom de l'auteur", "Email de l'auteur", "Titre du papier"], ...list.map(toRow)]);
+    const ws = XLSX.utils.aoa_to_sheet([["Paper ID", "Author name", "Author email", "Paper title"], ...list.map(toRow)]);
     ws['!cols'] = [{ wch: 12 }, { wch: 25 }, { wch: 30 }, { wch: 60 }];
     return ws;
   };
@@ -455,12 +547,12 @@ function exportDecisionsExcel() {
     ['Accepted (Poster)', groups.Accepted_Poster.length],
     ['Rejected', groups.Rejected.length],
     ['Hors Sujet', groups.Hors_Sujet.length],
-    ['En attente', pending],
+    ['Pending', pending],
   ];
-  const statsRows = [['Décision', 'Nombre', 'Pourcentage'], ...counts.map(([label, n]) => [label, n, total ? `${((n / total) * 100).toFixed(1)}%` : '0%'])];
+  const statsRows = [['Decision', 'Count', 'Percentage'], ...counts.map(([label, n]) => [label, n, total ? `${((n / total) * 100).toFixed(1)}%` : '0%'])];
   const wsStats = XLSX.utils.aoa_to_sheet(statsRows);
   wsStats['!cols'] = [{ wch: 20 }, { wch: 10 }, { wch: 14 }];
-  XLSX.utils.book_append_sheet(wb, wsStats, 'Statistiques');
+  XLSX.utils.book_append_sheet(wb, wsStats, 'Statistics');
 
   XLSX.writeFile(wb, 'rapport_decisions_AINETEC2027.xlsx');
 }
@@ -468,7 +560,12 @@ function exportDecisionsExcel() {
 function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
-</script>
 
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'show ' + type;
+  setTimeout(() => { t.className = ''; }, 3500);
+}
+</script>
 </body>
 </html>
