@@ -143,8 +143,7 @@ button{font-family:inherit;}
         <h1>Reviewing Papers</h1>
       </div>
       <div style="display:flex;gap:.6rem;">
-        <button class="btn btn-ghost" onclick="exportCsv()">Export CSV</button>
-        <button class="btn btn-primary" onclick="openPaperForm()">+ Add Paper</button>
+        <button class="btn btn-primary" onclick="exportDecisionsExcel()">📥 Télécharger le rapport Excel</button>
       </div>
     </div>
 
@@ -201,6 +200,7 @@ button{font-family:inherit;}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 let papers = [];
 let editingPaperId = null;
@@ -319,18 +319,6 @@ function renderPapers() {
   }).join('');
 }
 
-function openPaperForm() {
-  editingPaperId = null;
-  currentDecision = null;
-  document.getElementById('paper-form-title').textContent = 'Add Paper';
-  document.getElementById('pf-paper-id').value = '';
-  document.getElementById('pf-email').value = '';
-  document.getElementById('pf-ithenticate').value = '';
-  document.getElementById('pf-titre').value = '';
-  document.getElementById('pf-hors-sujet-remark').value = '';
-  updateDecisionButtons();
-  document.getElementById('paper-form-panel').style.display = 'block';
-}
 function closePaperForm() { document.getElementById('paper-form-panel').style.display = 'none'; }
 
 function editPaper(id) {
@@ -437,23 +425,44 @@ async function sendDecision(id) {
   loadPapers();
 }
 
-function exportCsv() {
-  const rows = [['Paper ID', 'Title', 'Author Email', 'iThenticate %', 'Decision', 'Status', 'Reviewers', 'Scores']];
+// =====================
+// RAPPORT EXCEL — 4 sheets par décision + 1 sheet Statistiques.
+// =====================
+function exportDecisionsExcel() {
+  const groups = { Accepted: [], Accepted_Poster: [], Rejected: [], Hors_Sujet: [] };
+  let pending = 0;
   papers.forEach(p => {
-    const assigns = p.assignments || [];
-    rows.push([
-      p.paper_id, p.titre, p.email_auteur,
-      p.ithenticate ?? '', p.decision || '', p.statut || '',
-      assigns.map(a => `${a.reviewer.prenom} ${a.reviewer.nom}`).join('; '),
-      assigns.map(a => a.score || '').join('; '),
-    ]);
+    if (p.decision && groups[p.decision]) groups[p.decision].push(p);
+    else if (!p.decision) pending++;
   });
-  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'ainetec-papers.csv';
-  a.click();
+
+  const toRow = (p) => [p.paper_id, `${p.prenom_auteur || ''} ${p.nom_auteur || ''}`.trim(), p.email_auteur, p.titre];
+  const buildSheet = (list) => {
+    const ws = XLSX.utils.aoa_to_sheet([["Paper ID", "Nom de l'auteur", "Email de l'auteur", "Titre du papier"], ...list.map(toRow)]);
+    ws['!cols'] = [{ wch: 12 }, { wch: 25 }, { wch: 30 }, { wch: 60 }];
+    return ws;
+  };
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, buildSheet(groups.Accepted), 'Accepted');
+  XLSX.utils.book_append_sheet(wb, buildSheet(groups.Accepted_Poster), 'Accepted (Poster)');
+  XLSX.utils.book_append_sheet(wb, buildSheet(groups.Rejected), 'Rejected');
+  XLSX.utils.book_append_sheet(wb, buildSheet(groups.Hors_Sujet), 'Hors Sujet');
+
+  const total = papers.length;
+  const counts = [
+    ['Accepted', groups.Accepted.length],
+    ['Accepted (Poster)', groups.Accepted_Poster.length],
+    ['Rejected', groups.Rejected.length],
+    ['Hors Sujet', groups.Hors_Sujet.length],
+    ['En attente', pending],
+  ];
+  const statsRows = [['Décision', 'Nombre', 'Pourcentage'], ...counts.map(([label, n]) => [label, n, total ? `${((n / total) * 100).toFixed(1)}%` : '0%'])];
+  const wsStats = XLSX.utils.aoa_to_sheet(statsRows);
+  wsStats['!cols'] = [{ wch: 20 }, { wch: 10 }, { wch: 14 }];
+  XLSX.utils.book_append_sheet(wb, wsStats, 'Statistiques');
+
+  XLSX.writeFile(wb, 'rapport_decisions_AINETEC2027.xlsx');
 }
 
 function escapeHtml(s) {
