@@ -442,7 +442,7 @@ async function importCMT(input) {
   const reader = new FileReader();
   reader.onload = async function(e) {
     try {
-      const wb = XLSX.read(e.target.result, {type: 'binary'});
+      const wb = XLSX.read(new Uint8Array(e.target.result), {type: 'array'});
       const ws = wb.Sheets[wb.SheetNames[0]];
       const rows = XLSX.utils.sheet_to_json(ws, {header: 1});
       if (rows.length < 2) { showToast('Fichier vide !', true); return; }
@@ -525,7 +525,7 @@ async function importCMT(input) {
       showToast('Erreur lecture fichier : ' + msg, true);
     }
   };
-  reader.readAsBinaryString(file);
+  reader.readAsArrayBuffer(file);
 }
 
 // Vide uniquement les FICHIERS (PDF/docx) du bucket Storage "papers" — ceux que
