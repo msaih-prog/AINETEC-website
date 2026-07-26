@@ -70,12 +70,16 @@ button{font-family:inherit;}
 .panel-body{padding:1.4rem;}
 .form-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1rem;}
 .form-grid label{font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;display:block;margin-bottom:.35rem;}
-.form-grid input{width:100%;padding:.65rem .8rem;border:1px solid var(--line);border-radius:2px;font-size:.88rem;}
+.form-grid input, .form-grid textarea{width:100%;padding:.65rem .8rem;border:1px solid var(--line);border-radius:2px;font-size:.88rem;font-family:inherit;}
+.form-grid textarea{resize:vertical;min-height:70px;}
 .decision-toggle{display:flex;gap:.6rem;}
 .decision-toggle button{flex:1;padding:.65rem;border-radius:2px;font-size:.8rem;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--white);color:var(--muted);}
 .decision-toggle button.accept.active{background:var(--teal-soft);border-color:var(--teal);color:var(--teal);}
 .decision-toggle button.reject.active{background:#fbe4e1;border-color:var(--red);color:var(--red);}
+.decision-toggle button.hors-sujet.active{background:#f0e6f7;border-color:#9b59b6;color:#9b59b6;}
+.hors-sujet-official{background:var(--plaster);border:1px solid var(--line);border-radius:2px;padding:.65rem .8rem;color:var(--muted);font-size:.85rem;line-height:1.6;}
 .form-actions{display:flex;gap:.7rem;}
+.badge.hors-sujet{background:#f0e6f7;color:#9b59b6;}
 
 .toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1rem;}
 .search-input{padding:.6rem .9rem;border:1px solid var(--line);border-radius:2px;font-size:.85rem;min-width:240px;}
@@ -164,11 +168,19 @@ button{font-family:inherit;}
             <div class="decision-toggle">
               <button type="button" class="accept" id="btn-accept" onclick="setDecision('Accepted')">Accepted</button>
               <button type="button" class="reject" id="btn-reject" onclick="setDecision('Rejected')">Rejected</button>
+              <button type="button" class="hors-sujet" id="btn-hors-sujet" onclick="setDecision('Hors_Sujet')">🚫 Hors Sujet</button>
             </div>
+          </div>
+          <div style="grid-column:span 3;display:none;" id="hors-sujet-block">
+            <label>Official message sent (fixed)</label>
+            <div class="hors-sujet-official">After careful review, we regret to inform you that your paper does not fall within the scope of AINETEC 2027. We encourage you to submit your work to a more suitable venue.</div>
+            <label style="margin-top:.6rem;">Optional chair remark (appended to the official message)</label>
+            <textarea id="pf-hors-sujet-remark" placeholder="Optional — appended at the end of the official message if filled in"></textarea>
           </div>
         </div>
         <div class="form-actions">
           <button class="btn btn-primary" onclick="savePaper()">Save</button>
+          <button class="btn" id="save-send-btn" style="display:none;background:#9b59b6;color:#fff;" onclick="saveAndSendHorsSujet()">📧 Save and Send</button>
         </div>
       </div>
     </div>
@@ -233,7 +245,7 @@ async function logout() {
 async function loadPapers() {
   const { data, error } = await sb
     .from('papers')
-    .select('id, paper_id, titre, email_auteur, nom_auteur, prenom_auteur, ithenticate, decision, statut, date_envoi_decision, assignments(id, num_reviewer, score, commentaire, statut, reviewer:reviewers(nom, prenom, email))')
+    .select('id, paper_id, titre, email_auteur, nom_auteur, prenom_auteur, ithenticate, decision, decision_remark, statut, date_envoi_decision, assignments(id, num_reviewer, score, commentaire, statut, reviewer:reviewers(nom, prenom, email))')
     .order('created_at');
   if (error) { showToast(error.message, true); return; }
   papers = data || [];
@@ -249,6 +261,7 @@ function renderStats() {
 }
 
 function computeReady(p) {
+  if (p.decision === 'Hors_Sujet') return true;
   const assigns = p.assignments || [];
   return assigns.length > 0
     && assigns.every(a => a.statut === 'Review reçue')
@@ -277,7 +290,7 @@ function renderPapers() {
           <div class="pid">${escapeHtml(p.paper_id)}</div>
           <div class="ptitle">${escapeHtml(p.titre)}</div>
           <div class="pmeta">${escapeHtml(p.email_auteur)} — iThenticate: ${p.ithenticate !== null && p.ithenticate !== undefined ? p.ithenticate + '%' : '—'}
-            ${p.decision ? `<span class="badge ${p.decision === 'Accepted' ? 'accepted' : 'rejected'}">${p.decision}</span>` : ''}
+            ${p.decision ? `<span class="badge ${p.decision === 'Accepted' ? 'accepted' : p.decision === 'Hors_Sujet' ? 'hors-sujet' : 'rejected'}">${p.decision === 'Hors_Sujet' ? '🚫 Hors Sujet' : p.decision}</span>` : ''}
             ${sent ? '<span class="badge done">Sent</span>' : ''}
           </div>
         </div>
@@ -310,6 +323,7 @@ function openPaperForm() {
   document.getElementById('pf-email').value = '';
   document.getElementById('pf-ithenticate').value = '';
   document.getElementById('pf-titre').value = '';
+  document.getElementById('pf-hors-sujet-remark').value = '';
   updateDecisionButtons();
   document.getElementById('paper-form-panel').style.display = 'block';
 }
@@ -325,6 +339,7 @@ function editPaper(id) {
   document.getElementById('pf-email').value = p.email_auteur;
   document.getElementById('pf-ithenticate').value = p.ithenticate ?? '';
   document.getElementById('pf-titre').value = p.titre;
+  document.getElementById('pf-hors-sujet-remark').value = p.decision_remark || '';
   updateDecisionButtons();
   document.getElementById('paper-form-panel').style.display = 'block';
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -337,6 +352,9 @@ function setDecision(val) {
 function updateDecisionButtons() {
   document.getElementById('btn-accept').classList.toggle('active', currentDecision === 'Accepted');
   document.getElementById('btn-reject').classList.toggle('active', currentDecision === 'Rejected');
+  document.getElementById('btn-hors-sujet').classList.toggle('active', currentDecision === 'Hors_Sujet');
+  document.getElementById('hors-sujet-block').style.display = currentDecision === 'Hors_Sujet' ? 'block' : 'none';
+  document.getElementById('save-send-btn').style.display = currentDecision === 'Hors_Sujet' ? 'inline-flex' : 'none';
 }
 
 async function savePaper() {
@@ -347,7 +365,10 @@ async function savePaper() {
   const ithenticate = ithenticateRaw === '' ? null : Number(ithenticateRaw);
   if (!paper_id || !email_auteur || !titre) { showToast('Paper ID, author email and title are required.', true); return; }
 
-  const payload = { paper_id, email_auteur, titre, ithenticate, decision: currentDecision };
+  const payload = {
+    paper_id, email_auteur, titre, ithenticate, decision: currentDecision,
+    decision_remark: document.getElementById('pf-hors-sujet-remark').value.trim() || null,
+  };
   const { error } = editingPaperId
     ? await sb.from('papers').update(payload).eq('id', editingPaperId)
     : await sb.from('papers').insert(payload);
@@ -355,6 +376,41 @@ async function savePaper() {
   showToast(editingPaperId ? 'Paper updated.' : 'Paper added.');
   closePaperForm();
   loadPapers();
+}
+
+async function saveAndSendHorsSujet() {
+  const paper_id = document.getElementById('pf-paper-id').value.trim();
+  const email_auteur = document.getElementById('pf-email').value.trim();
+  const titre = document.getElementById('pf-titre').value.trim();
+  const ithenticateRaw = document.getElementById('pf-ithenticate').value;
+  const ithenticate = ithenticateRaw === '' ? null : Number(ithenticateRaw);
+  if (!paper_id || !email_auteur || !titre) { showToast('Paper ID, author email and title are required.', true); return; }
+  if (!confirm(`Save this paper as "Hors Sujet" and send the email to ${email_auteur} right away?`)) return;
+
+  const payload = {
+    paper_id, email_auteur, titre, ithenticate, decision: 'Hors_Sujet',
+    decision_remark: document.getElementById('pf-hors-sujet-remark').value.trim() || null,
+  };
+  const btn = document.getElementById('save-send-btn');
+  btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    let id = editingPaperId;
+    if (id) {
+      const { error } = await sb.from('papers').update(payload).eq('id', id);
+      if (error) throw error;
+    } else {
+      const { data, error } = await sb.from('papers').insert(payload).select('id').single();
+      if (error) throw error;
+      id = data.id;
+    }
+    const { data: sendData, error: sendError } = await sb.functions.invoke('send-email', { body: { action: 'sendDecision', paperId: id } });
+    if (sendError) throw sendError;
+    if (!sendData || !sendData.succes) throw new Error((sendData && sendData.message) || 'Unknown error');
+    closePaperForm();
+    await loadPapers();
+    showToast('Paper saved and email sent to ' + email_auteur + '.');
+  } catch (e) { showToast('Error: ' + e.message, true); }
+  btn.disabled = false; btn.textContent = '📧 Save and Send';
 }
 
 async function deletePaper(id) {
@@ -367,7 +423,8 @@ async function deletePaper(id) {
 
 async function sendDecision(id) {
   const p = papers.find(x => x.id === id);
-  if (!confirm(`Send the ${p.decision} decision email to ${p.email_auteur}?`)) return;
+  const label = p.decision === 'Hors_Sujet' ? 'Hors Sujet' : p.decision;
+  if (!confirm(`Send the ${label} decision email to ${p.email_auteur}?`)) return;
   showToast('Sending…');
   const { data, error } = await sb.functions.invoke('send-email', { body: { action: 'sendDecision', paperId: id } });
   if (error || !data?.succes) { showToast((data && data.message) || error.message, true); return; }

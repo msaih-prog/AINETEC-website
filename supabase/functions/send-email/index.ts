@@ -230,7 +230,7 @@ async function relancerReviewer(assignmentId: string) {
 async function sendDecision(paperId: string) {
   const { data: p, error } = await supabaseAdmin
     .from("papers")
-    .select("paper_id, titre, email_auteur, ithenticate, decision")
+    .select("paper_id, titre, email_auteur, ithenticate, decision, decision_remark")
     .eq("id", paperId)
     .single();
   if (error || !p) return { succes: false, message: "Papier introuvable." };
@@ -275,6 +275,22 @@ async function sendDecision(paperId: string) {
       <p><strong>----------------------- PLAGIARISM CHECK ---------------------</strong><br>${plagiarismText}</p>
       ${reviewsHtml}
       <p>With our highest regards,<br>The Organizing Committee<br>AINETEC 2027<br>
+      <a href="${SITE_URL}" style="color:${BRAND_COLOR};">${SITE_URL.replace("https://", "")}</a> | <a href="mailto:${CHAIR_EMAIL}" style="color:${BRAND_COLOR};">${CHAIR_EMAIL}</a></p>
+      ${DO_NOT_REPLY_NOTE}
+    </div>`;
+  } else if (p.decision === "Hors_Sujet") {
+    sujet = `[AINETEC 2027] Decision Notification – Paper ID ${p.paper_id}`;
+    const remarkHtml = p.decision_remark
+      ? `<p><strong>Remark from the Chair:</strong><br>${p.decision_remark.replace(/\n/g, "<br>")}</p>`
+      : "";
+    html = `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.8;color:#1c2b3a;max-width:700px;">
+      <p>Dear Corresponding Author,</p>
+      <p>Greetings from AINETEC 2027.</p>
+      <p>After careful review, we regret to inform you that your paper: <strong>ID ${p.paper_id}: "${p.titre}"</strong> does not fall within the scope of <strong>${CONFERENCE}</strong>. We encourage you to submit your work to a more suitable venue.</p>
+      ${remarkHtml}
+      <p>We sincerely thank you for your submission and for considering AINETEC 2027 as a venue for your research.</p>
+      <p><strong>SUBMISSION:</strong> ${p.paper_id}<br><strong>TITLE:</strong> ${p.titre}</p>
+      <p>Best regards,<br>The Organizing Committee<br>AINETEC 2027<br>
       <a href="${SITE_URL}" style="color:${BRAND_COLOR};">${SITE_URL.replace("https://", "")}</a> | <a href="mailto:${CHAIR_EMAIL}" style="color:${BRAND_COLOR};">${CHAIR_EMAIL}</a></p>
       ${DO_NOT_REPLY_NOTE}
     </div>`;
