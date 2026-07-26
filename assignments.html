@@ -82,6 +82,7 @@ button{font-family:inherit;}
 
 .assign-row{display:grid;grid-template-columns:40px 1fr 130px 100px 1fr;gap:.8rem;align-items:center;padding:.65rem 0;border-bottom:1px solid var(--line);font-size:.82rem;}
 .assign-row:last-child{border-bottom:none;}
+.assign-row.review-received{background:rgba(56,113,193,0.15);}
 .assign-row .num{font-family:'IBM Plex Mono';font-weight:700;color:var(--majorelle);}
 .badge{display:inline-block;padding:.2rem .6rem;border-radius:10px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;}
 .badge.pending{background:var(--majorelle-soft);color:var(--majorelle);}
@@ -411,7 +412,7 @@ function renderPapers() {
         <div style="color:var(--muted);font-size:.82rem;padding:.5rem 0;">This paper is marked "Hors Sujet" — no reviewer is needed.</div>
         ` : `
         ${pAssigns.length ? pAssigns.map(a => `
-          <div class="assign-row">
+          <div class="assign-row ${a.statut === 'Review reçue' ? 'review-received' : ''}">
             <div class="num">R${a.num_reviewer}</div>
             <div>${escapeHtml(a.reviewer.prenom)} ${escapeHtml(a.reviewer.nom)}<br><span style="color:var(--muted);font-size:.75rem;">${escapeHtml(a.reviewer.email)}</span></div>
             <div><span class="badge ${a.statut === 'Review reçue' ? 'done' : 'pending'}">${a.statut}</span></div>

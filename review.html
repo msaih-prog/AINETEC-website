@@ -85,6 +85,7 @@ button{font-family:inherit;}
 .search-input{padding:.6rem .9rem;border:1px solid var(--line);border-radius:2px;font-size:.85rem;min-width:240px;}
 
 .paper-card{background:var(--white);border:1px solid var(--line);margin-bottom:1rem;}
+.paper-card.ready{background:rgba(56,113,193,0.15);border-color:#3871c1;}
 .paper-head{padding:1.1rem 1.4rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.8rem;border-bottom:1px solid var(--line);}
 .paper-head .pid{font-family:'IBM Plex Mono';font-size:.7rem;color:var(--majorelle);font-weight:700;letter-spacing:.03em;}
 .paper-head .ptitle{font-weight:700;font-size:.95rem;margin-top:.25rem;}
@@ -284,7 +285,7 @@ function renderPapers() {
     const ready = computeReady(p);
     const sent = p.statut === 'Envoyé';
     return `
-    <div class="paper-card">
+    <div class="paper-card ${ready ? 'ready' : ''}">
       <div class="paper-head">
         <div>
           <div class="pid">${escapeHtml(p.paper_id)}</div>
