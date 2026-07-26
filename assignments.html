@@ -68,10 +68,6 @@ button{font-family:inherit;}
 .panel{background:var(--white);border:1px solid var(--line);margin-bottom:1.6rem;}
 .panel-head{padding:1rem 1.4rem;border-bottom:1px solid var(--line);font-weight:700;font-size:.9rem;display:flex;justify-content:space-between;align-items:center;}
 .panel-body{padding:1.4rem;}
-.form-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1rem;}
-.form-grid label{font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;display:block;margin-bottom:.35rem;}
-.form-grid input{width:100%;padding:.65rem .8rem;border:1px solid var(--line);border-radius:2px;font-size:.88rem;}
-.form-actions{display:flex;gap:.7rem;}
 
 .toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1rem;}
 .search-input{padding:.6rem .9rem;border:1px solid var(--line);border-radius:2px;font-size:.85rem;min-width:240px;}
@@ -135,7 +131,6 @@ button{font-family:inherit;}
         <div class="eyebrow">Peer Review</div>
         <h1>Papers &amp; Assignments</h1>
       </div>
-      <button class="btn btn-primary" onclick="openPaperForm()">+ Add Paper</button>
     </div>
 
     <div class="stats-row">
@@ -157,22 +152,30 @@ button{font-family:inherit;}
       </div>
     </div>
 
-    <div class="panel" id="paper-form-panel" style="display:none;">
+    <div class="panel">
       <div class="panel-head">
-        <span id="paper-form-title">Add Paper</span>
-        <button class="btn btn-ghost btn-sm" onclick="closePaperForm()">Cancel</button>
+        <span>📥 Importer les papiers depuis CMT (Excel)</span>
       </div>
-      <div class="panel-body">
-        <div class="form-grid">
-          <div><label>Paper ID</label><input id="pf-paper-id" type="text"></div>
-          <div><label>Author email</label><input id="pf-email" type="email"></div>
-          <div><label>Author first name</label><input id="pf-prenom" type="text"></div>
-          <div><label>Author last name</label><input id="pf-nom" type="text"></div>
-          <div style="grid-column:span 2;"><label>Title</label><input id="pf-titre" type="text"></div>
+      <div class="panel-body" style="display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;">
+        <input type="file" id="cmt-file" accept=".xlsx,.csv" style="display:none" onchange="importCMT(this)">
+        <button class="btn btn-primary" onclick="document.getElementById('cmt-file').click()">📂 Importer Excel CMT</button>
+        <button class="btn btn-danger" onclick="clearExcelData()">🗑 Supprimer l'Excel importé</button>
+        <span style="font-size:.78rem;color:var(--muted);">Colonnes requises : Paper ID, Paper Title, Author Email</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span>📎 Uploader les PDFs des papiers</span>
+      </div>
+      <div class="panel-body" style="display:flex;flex-direction:column;gap:.6rem;">
+        <div style="display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;">
+          <input type="file" id="cmt-folder" webkitdirectory directory multiple style="display:none" onchange="handleCmtFolder(this.files)">
+          <button class="btn btn-primary" onclick="document.getElementById('cmt-folder').click()">📁 Importer le dossier CMT complet</button>
+          <button class="btn btn-danger" onclick="clearPaperFiles()">🗑 Supprimer les papiers</button>
+          <span style="font-size:.78rem;color:var(--muted);">Sélectionne le dossier racine (ex: "papers_ainetec") — le système lit automatiquement &lt;PaperID&gt;/Submission/…pdf dans chaque sous-dossier. Chrome/Edge uniquement.</span>
         </div>
-        <div class="form-actions">
-          <button class="btn btn-primary" onclick="savePaper()">Save</button>
-        </div>
+        <div class="mono" id="pdf-upload-status" style="font-size:.78rem;color:var(--muted);"></div>
       </div>
     </div>
 
@@ -189,11 +192,11 @@ button{font-family:inherit;}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 let papers = [];
 let assignments = [];
 let reviewers = [];
-let editingPaperId = null;
 let pendingUploadPaperId = null;
 
 function showToast(msg, isErr) {
@@ -381,7 +384,7 @@ function renderPapers() {
     !q || `${p.paper_id} ${p.titre} ${p.email_auteur}`.toLowerCase().includes(q)
   );
   if (!filtered.length) {
-    list.innerHTML = '<div class="panel"><div class="empty-msg">No papers yet. Click "+ Add Paper" to create one.</div></div>';
+    list.innerHTML = '<div class="panel"><div class="empty-msg">No papers yet. Import them from the CMT Excel file above.</div></div>';
     return;
   }
   list.innerHTML = filtered.map(p => {
@@ -398,7 +401,6 @@ function renderPapers() {
         </div>
         <div class="paper-actions">
           <button class="btn btn-ghost btn-sm" onclick="triggerUpload('${p.id}')">Upload PDF/DOCX</button>
-          <button class="btn btn-ghost btn-sm" onclick="editPaper('${p.id}')">Edit</button>
           <button class="btn btn-danger btn-sm" onclick="deletePaper('${p.id}')">Delete</button>
         </div>
       </div>
@@ -431,48 +433,174 @@ function renderPapers() {
   }).join('');
 }
 
-function openPaperForm() {
-  editingPaperId = null;
-  document.getElementById('paper-form-title').textContent = 'Add Paper';
-  document.getElementById('pf-paper-id').value = '';
-  document.getElementById('pf-email').value = '';
-  document.getElementById('pf-prenom').value = '';
-  document.getElementById('pf-nom').value = '';
-  document.getElementById('pf-titre').value = '';
-  document.getElementById('paper-form-panel').style.display = 'block';
+// =====================
+// IMPORT EXCEL CMT (papers) — logique identique à ACMCST assignments.html
+// =====================
+async function importCMT(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    try {
+      const wb = XLSX.read(e.target.result, {type: 'binary'});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, {header: 1});
+      if (rows.length < 2) { showToast('Fichier vide !', true); return; }
+
+      const headers = rows[0].map(h => (h||'').toString().toLowerCase().trim());
+      const idxID = headers.findIndex(h => h.includes('paper id') || h === 'id');
+      const idxTitle = headers.findIndex(h => h.includes('paper title') || h.includes('title'));
+      const idxEmail = headers.findIndex(h => h.includes('author email') || h.includes('email'));
+      const idxAuthorName = headers.findIndex(h => h.includes('author name'));
+
+      if (idxID === -1 || idxTitle === -1) {
+        showToast('Colonnes Paper ID et Paper Title requises !', true); return;
+      }
+
+      showToast('Importation en cours...');
+      let added = 0, skippedExisting = 0, skippedEmpty = 0, failed = 0, lastError = '';
+      for (let i = 1; i < rows.length; i++) {
+        const row = rows[i];
+        if (!row || row.length === 0) continue;
+        const paperID = (row[idxID] || '').toString().trim();
+        const titre = (row[idxTitle] || '').toString().trim();
+        const email = idxEmail !== -1 ? (row[idxEmail] || '').toString().trim() : '';
+        if (!paperID || !titre) { skippedEmpty++; continue; }
+
+        // "Primary Contact Author Name" (CMT) arrive en un seul champ "Prénom Nom" —
+        // on le sépare pour pré-remplir l'attestation (modifiable ensuite dans Attestations.html).
+        let prenomAuteur = '', nomAuteur = '';
+        if (idxAuthorName !== -1) {
+          const fullName = (row[idxAuthorName] || '').toString().trim();
+          if (fullName) {
+            const parts = fullName.split(/\s+/);
+            prenomAuteur = parts[0] || '';
+            nomAuteur = parts.slice(1).join(' ') || '';
+          }
+        }
+
+        const exists = papers.find(p => p.paper_id === paperID);
+        if (exists) {
+          // Papier déjà importé : on complète juste le nom auteur s'il manque encore
+          // (utile pour re-passer le fichier CMT après coup sans dupliquer les papiers).
+          if (nomAuteur || prenomAuteur) {
+            try {
+              await sb.from('papers')
+                .update({ nom_auteur: nomAuteur || null, prenom_auteur: prenomAuteur || null })
+                .eq('id', exists.id)
+                .is('nom_auteur', null);
+            } catch(e) { console.error('Backfill nom_auteur échoué:', paperID, e); }
+          }
+          skippedExisting++; continue;
+        }
+        try {
+          const { error } = await sb.from('papers')
+            .insert({ paper_id: paperID, titre, email_auteur: email, nom_auteur: nomAuteur || null, prenom_auteur: prenomAuteur || null });
+          if (error) throw error;
+          added++;
+        } catch(e) {
+          failed++; lastError = e.message; console.error('Import row failed:', paperID, e);
+        }
+      }
+      await loadAll();
+      input.value = '';
+      if (failed > 0) {
+        showToast(added + ' importés, ' + failed + ' échoués — erreur : ' + lastError, true);
+      } else if (added === 0 && skippedExisting > 0) {
+        showToast('Tous les papiers de ce fichier existent déjà (' + skippedExisting + ').');
+      } else if (added === 0 && skippedEmpty > 0) {
+        showToast('Aucune ligne valide trouvée (' + skippedEmpty + ' lignes sans Paper ID/Titre).', true);
+      } else {
+        showToast(added + ' papiers importés et sauvegardés !');
+      }
+    } catch(e) { showToast('Erreur lecture fichier : ' + e.message, true); }
+  };
+  reader.readAsBinaryString(file);
 }
-function closePaperForm() { document.getElementById('paper-form-panel').style.display = 'none'; }
 
-function editPaper(id) {
-  const p = papers.find(x => x.id === id);
-  if (!p) return;
-  editingPaperId = id;
-  document.getElementById('paper-form-title').textContent = 'Edit Paper';
-  document.getElementById('pf-paper-id').value = p.paper_id;
-  document.getElementById('pf-email').value = p.email_auteur;
-  document.getElementById('pf-prenom').value = p.prenom_auteur || '';
-  document.getElementById('pf-nom').value = p.nom_auteur || '';
-  document.getElementById('pf-titre').value = p.titre;
-  document.getElementById('paper-form-panel').style.display = 'block';
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+// Vide uniquement les FICHIERS (PDF/docx) du bucket Storage "papers" — ceux que
+// les reviewers téléchargent. Ne touche ni la table papers, ni les assignments.
+async function clearPaperFiles() {
+  if (!confirm('Supprimer tous les fichiers PDF/DOCX stockés (ceux que les reviewers téléchargent) ? Les papiers et assignments ne seront PAS touchés.')) return;
+  showToast('Suppression des fichiers en cours...');
+  try {
+    const { data: files, error: listError } = await sb.storage.from('papers').list('', { limit: 1000 });
+    if (listError) throw listError;
+    if (files && files.length > 0) {
+      const { error } = await sb.storage.from('papers').remove(files.map(f => f.name));
+      if (error) throw error;
+    }
+    showToast((files ? files.length : 0) + ' fichier(s) supprimé(s) !');
+  } catch(e) { showToast('Erreur: ' + e.message, true); }
 }
 
-async function savePaper() {
-  const paper_id = document.getElementById('pf-paper-id').value.trim();
-  const email_auteur = document.getElementById('pf-email').value.trim();
-  const prenom_auteur = document.getElementById('pf-prenom').value.trim();
-  const nom_auteur = document.getElementById('pf-nom').value.trim();
-  const titre = document.getElementById('pf-titre').value.trim();
-  if (!paper_id || !email_auteur || !titre) { showToast('Paper ID, author email and title are required.', true); return; }
+// Vide la table "papers" (import Excel : Paper ID/Titre/Email) et ses assignments.
+// Ne touche PAS aux fichiers déjà uploadés dans Storage.
+async function clearExcelData() {
+  const ok = await confirmDeleteWithBackup("Supprimer l'Excel importé ? Cela supprime toutes les lignes de la table papers (et leurs assignments). Les fichiers PDF/DOCX déjà uploadés ne seront PAS supprimés.");
+  if (!ok) return;
+  try {
+    const ids = papers.map(p => p.id);
+    if (ids.length) {
+      const { error } = await sb.from('papers').delete().in('id', ids);
+      if (error) throw error;
+    }
+  } catch(e) { showToast('Erreur: ' + e.message, true); return; }
+  await loadAll();
+  showToast('Données Excel supprimées !');
+}
 
-  const payload = { paper_id, email_auteur, prenom_auteur, nom_auteur, titre };
-  const { error } = editingPaperId
-    ? await sb.from('papers').update(payload).eq('id', editingPaperId)
-    : await sb.from('papers').insert(payload);
-  if (error) { showToast(error.message, true); return; }
-  showToast(editingPaperId ? 'Paper updated.' : 'Paper added.');
-  closePaperForm();
-  loadAll();
+// Import du dossier CMT complet : <racine>/<PaperID>/Submission/....pdf
+async function handleCmtFolder(fileList) {
+  const files = Array.from(fileList);
+  const byPaperID = new Map();
+  for (const file of files) {
+    const rel = file.webkitRelativePath || file.name;
+    const parts = rel.split('/');
+    if (parts.length < 3) continue;
+    const paperID = parts[1].trim();
+    const submissionFolder = parts[2];
+    if (!paperID || !/submission/i.test(submissionFolder)) continue;
+    const lowerName = file.name.toLowerCase();
+    if (!lowerName.endsWith('.pdf') && !lowerName.endsWith('.docx')) continue;
+    if (!byPaperID.has(paperID)) byPaperID.set(paperID, file);
+  }
+
+  const statusEl = document.getElementById('pdf-upload-status');
+  if (byPaperID.size === 0) {
+    showToast('Aucun PDF/DOCX trouvé sous <PaperID>/Submission/ dans ce dossier.', true);
+    return;
+  }
+
+  showToast('Upload de ' + byPaperID.size + ' fichier(s) en cours...');
+  let uploaded = 0, failed = 0, unknownPaper = 0;
+  const entries = Array.from(byPaperID.entries());
+  for (let i = 0; i < entries.length; i++) {
+    const [paperID, file] = entries[i];
+    statusEl.textContent = `⏳ Upload en cours… fichier ${i + 1}/${entries.length} (Paper ID ${paperID})`;
+    if (!papers.find(p => p.paper_id.toString() === paperID)) unknownPaper++;
+    const ext = file.name.toLowerCase().endsWith('.docx') ? 'docx' : 'pdf';
+    const contentType = ext === 'docx'
+      ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      : 'application/pdf';
+    try {
+      const { error } = await sb.storage
+        .from('papers')
+        .upload(`${paperID}.${ext}`, file, { upsert: true, contentType });
+      if (error) throw error;
+      uploaded++;
+    } catch(e) {
+      failed++; console.error('Upload échoué:', paperID, e);
+    }
+  }
+  document.getElementById('cmt-folder').value = '';
+
+  let msg = '✅ Terminé — ' + uploaded + ' fichier(s) uploadé(s) avec succès.';
+  if (failed > 0) msg += ' ' + failed + ' échec(s).';
+  statusEl.textContent = msg + (unknownPaper > 0
+    ? ' ⚠️ ' + unknownPaper + ' fichier(s) sans Paper ID correspondant dans la liste des papiers.'
+    : '');
+  showToast(msg, failed > 0);
 }
 
 async function deletePaper(id) {
