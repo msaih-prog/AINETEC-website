@@ -145,6 +145,18 @@ button{font-family:inherit;}
       <div class="stat-box"><div class="n" id="stat-reviewers">0</div><div class="l">Reviewers registered</div></div>
     </div>
 
+    <div class="panel">
+      <div class="panel-head">
+        <span>Backup &amp; Restore</span>
+        <span class="mono" id="last-backup-info" style="font-size:.72rem;color:var(--muted);font-weight:400;">Checking…</span>
+      </div>
+      <div class="panel-body" style="display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="manualBackup()">Backup now</button>
+        <button class="btn btn-teal" onclick="restoreBackup()">Restore last backup</button>
+        <span style="font-size:.78rem;color:var(--muted);">Only one backup is kept — each new backup replaces the previous one. An automatic backup also runs before any deletion.</span>
+      </div>
+    </div>
+
     <div class="panel" id="paper-form-panel" style="display:none;">
       <div class="panel-head">
         <span id="paper-form-title">Add Paper</span>
@@ -236,6 +248,123 @@ async function loadAll() {
   reviewers = revRes.data || [];
   renderStats();
   renderPapers();
+  loadBackupInfo();
+}
+
+// =====================
+// BACKUP / RESTORE (papers + assignments)
+// Only one backup at a time: the "backup.json" file in the "backups" Storage
+// bucket is always overwritten (upsert) — never accumulated.
+// =====================
+function formatBackupDate(isoDate) {
+  const d = new Date(isoDate);
+  return d.toLocaleDateString() + ' at ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function updateLastBackupLabel(isoDate) {
+  const el = document.getElementById('last-backup-info');
+  if (el) el.textContent = 'Last backup: ' + formatBackupDate(isoDate);
+}
+
+async function loadBackupInfo() {
+  const el = document.getElementById('last-backup-info');
+  try {
+    const { data, error } = await sb.storage.from('backups').list('', { search: 'backup.json' });
+    if (error) throw error;
+    const file = (data || []).find(f => f.name === 'backup.json');
+    if (file && file.updated_at) updateLastBackupLabel(file.updated_at);
+    else if (el) el.textContent = 'No backup yet.';
+  } catch (e) {
+    if (el) el.textContent = 'No backup yet.';
+  }
+}
+
+// silent=true: no success toast (used for the auto-backup before deletion)
+async function saveBackup(silent) {
+  const { data: papersData, error: pErr } = await sb.from('papers').select('*');
+  if (pErr) throw pErr;
+  const { data: assignData, error: aErr } = await sb.from('assignments').select('*');
+  if (aErr) throw aErr;
+  const createdAt = new Date().toISOString();
+  const payload = { created_at: createdAt, papers: papersData || [], assignments: assignData || [] };
+  const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+  const { error: upErr } = await sb.storage.from('backups').upload('backup.json', blob, { upsert: true, contentType: 'application/json' });
+  if (upErr) throw upErr;
+  updateLastBackupLabel(createdAt);
+  if (!silent) showToast('Backup complete.');
+  return createdAt;
+}
+
+async function manualBackup() {
+  try {
+    showToast('Backing up…');
+    await saveBackup(false);
+  } catch (e) { showToast('Backup failed: ' + e.message, true); }
+}
+
+async function restoreBackup() {
+  let backupMeta;
+  try {
+    const { data, error } = await sb.storage.from('backups').list('', { search: 'backup.json' });
+    if (error) throw error;
+    backupMeta = (data || []).find(f => f.name === 'backup.json');
+  } catch (e) { showToast('Error: ' + e.message, true); return; }
+  if (!backupMeta) { showToast('No backup available.', true); return; }
+
+  const formatted = formatBackupDate(backupMeta.updated_at);
+  if (!confirm('⚠️ Restoring the backup from ' + formatted + ' will REPLACE all current data (papers + assignments) with that backup. Continue?')) return;
+
+  try {
+    showToast('Restoring…');
+    const { data: fileBlob, error: dlErr } = await sb.storage.from('backups').download('backup.json');
+    if (dlErr) throw dlErr;
+    const backup = JSON.parse(await fileBlob.text());
+
+    const { data: currentReviewers, error: rErr } = await sb.from('reviewers').select('id');
+    if (rErr) throw rErr;
+    const validReviewerIds = new Set((currentReviewers || []).map(r => r.id));
+
+    const { data: currentAssignIds } = await sb.from('assignments').select('id');
+    if (currentAssignIds && currentAssignIds.length) {
+      await sb.from('assignments').delete().in('id', currentAssignIds.map(a => a.id));
+    }
+    const { data: currentPaperIds } = await sb.from('papers').select('id');
+    if (currentPaperIds && currentPaperIds.length) {
+      await sb.from('papers').delete().in('id', currentPaperIds.map(p => p.id));
+    }
+
+    if (backup.papers && backup.papers.length) {
+      const { error: insPErr } = await sb.from('papers').insert(backup.papers);
+      if (insPErr) throw insPErr;
+    }
+
+    let skipped = 0;
+    const assignmentsToRestore = (backup.assignments || []).filter(a => {
+      if (validReviewerIds.has(a.reviewer_id)) return true;
+      skipped++; return false;
+    });
+    if (assignmentsToRestore.length) {
+      const { error: insAErr } = await sb.from('assignments').insert(assignmentsToRestore);
+      if (insAErr) throw insAErr;
+    }
+
+    await loadAll();
+    showToast('Restore complete: ' + (backup.papers || []).length + ' paper(s), ' + assignmentsToRestore.length + ' assignment(s) restored' + (skipped > 0 ? ' (' + skipped + ' skipped, reviewer no longer exists)' : '') + '.');
+  } catch (e) { showToast('Restore failed: ' + e.message + ' — the backup file is untouched, you can try again.', true); }
+}
+
+// Auto-backup before deletion, with double confirmation. If the backup fails,
+// the deletion is cancelled for safety.
+async function confirmDeleteWithBackup(message) {
+  if (!confirm(message)) return false;
+  try {
+    showToast('Running safety backup…');
+    await saveBackup(true);
+  } catch (e) {
+    alert('❌ The automatic backup failed (' + e.message + ') — deletion cancelled for safety.');
+    return false;
+  }
+  return confirm('✅ Backup completed just now. Confirm permanent deletion? (Recoverable afterwards via the "Restore last backup" button.)');
 }
 
 function renderStats() {
@@ -347,7 +476,8 @@ async function savePaper() {
 }
 
 async function deletePaper(id) {
-  if (!confirm('Delete this paper? All its assignments will also be removed.')) return;
+  const ok = await confirmDeleteWithBackup('Delete this paper? All its assignments will also be removed.');
+  if (!ok) return;
   const { error } = await sb.from('papers').delete().eq('id', id);
   if (error) { showToast(error.message, true); return; }
   showToast('Paper deleted.');
@@ -365,7 +495,8 @@ async function assignReviewer(paperId) {
 }
 
 async function deleteAssignment(id) {
-  if (!confirm('Remove this assignment?')) return;
+  const ok = await confirmDeleteWithBackup('Remove this assignment?');
+  if (!ok) return;
   const { error } = await sb.from('assignments').delete().eq('id', id);
   if (error) { showToast(error.message, true); return; }
   showToast('Assignment removed.');
