@@ -78,8 +78,10 @@
   .paper-title{font-size:0.95rem;font-weight:700;color:var(--white);margin-top:2px;}
   .paper-email-info{font-size:0.8rem;color:var(--muted);margin-top:3px;}
   .reviewers-list{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
-  .reviewer-item{background:#1a3835;border-radius:8px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--border);}
-  .reviewer-item.review-received{background:rgba(56,113,193,0.22);border-color:rgba(56,113,193,0.6);}
+  .reviewer-item{background:#1a3835;border-radius:8px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--border);border-left:4px solid transparent;}
+  .reviewer-item.review-received{background:#1f7a63;border-color:#4de1c7;border-left:4px solid #4de1c7;box-shadow:0 0 0 1px rgba(77,225,199,0.4);}
+  .reviewer-item.review-received .reviewer-name,.reviewer-item.review-received .reviewer-num{color:#eafaf5;}
+  .reviewer-item.review-received .reviewer-email-text{color:#d7f5ec;}
   .reviewer-info{flex:1;}
   .reviewer-num{font-size:0.72rem;font-weight:700;color:var(--sky-blue);text-transform:uppercase;margin-bottom:2px;}
   .reviewer-name{font-size:0.88rem;font-weight:600;color:var(--white);}
