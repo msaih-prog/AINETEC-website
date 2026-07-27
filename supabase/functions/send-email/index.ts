@@ -230,11 +230,14 @@ async function relancerReviewer(assignmentId: string) {
 async function sendDecision(paperId: string) {
   const { data: p, error } = await supabaseAdmin
     .from("papers")
-    .select("paper_id, titre, email_auteur, ithenticate, decision, decision_remark")
+    .select("paper_id, titre, email_auteur, ithenticate, decision, decision_remark, participant_origin")
     .eq("id", paperId)
     .single();
   if (error || !p) return { succes: false, message: "Papier introuvable." };
   if (!p.decision) return { succes: false, message: "Aucune décision définie pour ce papier." };
+  if ((p.decision === "Accepted" || p.decision === "Accepted_Poster") && !p.participant_origin) {
+    return { succes: false, message: "Participant Origin (Moroccan/International) doit être renseigné avant l'envoi." };
+  }
 
   const { data: assignments, error: aError } = await supabaseAdmin
     .from("assignments")
@@ -253,6 +256,29 @@ async function sendDecision(paperId: string) {
     ? `After verification with iThenticate, the similarity index of the paper is ${ithenticate}%, which is within the acceptable similarity threshold for publication.`
     : `After verification with iThenticate, the similarity index of the paper is ${ithenticate}%, which exceeds the acceptable similarity threshold for publication. The paper must be revised to reduce the similarity index before publication.`;
 
+  // Lien camera-ready : le token dépend de la décision (Oral/Poster) et de l'origine
+  // du participant (Moroccan/International), les 4 tokens étant configurables dans
+  // la table config (dashboard Supabase → table config, ligne id=1).
+  let cameraReadyLink = "";
+  if (p.decision === "Accepted" || p.decision === "Accepted_Poster") {
+    const { data: cfg } = await supabaseAdmin
+      .from("config")
+      .select("camera_ready_token_oral_moroccan, camera_ready_token_oral_international, camera_ready_token_poster_moroccan, camera_ready_token_poster_international")
+      .eq("id", 1)
+      .single();
+    if (cfg) {
+      const isOral = p.decision === "Accepted";
+      const isMoroccan = p.participant_origin === "Moroccan";
+      const token = isOral
+        ? (isMoroccan ? cfg.camera_ready_token_oral_moroccan : cfg.camera_ready_token_oral_international)
+        : (isMoroccan ? cfg.camera_ready_token_poster_moroccan : cfg.camera_ready_token_poster_international);
+      if (token) cameraReadyLink = `${SITE_URL}/camera-ready.html?token=${token}`;
+    }
+  }
+  const cameraReadyHtml = cameraReadyLink
+    ? `<p>Please complete your camera-ready submission at: <a href="${cameraReadyLink}" style="color:${BRAND_COLOR};">Camera-Ready Submission</a></p>`
+    : "";
+
   let sujet: string, html: string;
   if (p.decision === "Accepted") {
     sujet = `[AINETEC 2027] Acceptance Notification – Paper ID ${p.paper_id}`;
@@ -264,6 +290,7 @@ async function sendDecision(paperId: string) {
       <strong>(Note: papers with an overall similarity rate exceeding 20% cannot be accepted for publication.)</strong></p>
       <p>You are kindly requested to take into account the reviewers' comments listed below and upload the final version of your paper on the conference submission platform before <strong>May 10, 2027</strong>.</p>
       <p>Please complete your registration at: <a href="${REGISTRATION_LINK}" style="color:${BRAND_COLOR};">Registration Link</a></p>
+      ${cameraReadyHtml}
       <p>Once you complete your registration by clicking the link above, you will automatically receive a confirmation email containing a link to upload your source files.</p>
       <p>Please upload only ONE file, depending on the format used to prepare your paper:</p>
       <ul>
@@ -288,6 +315,7 @@ async function sendDecision(paperId: string) {
       <p>You are required to present your poster during the dedicated poster session of the conference. Poster presentations may be delivered either in person at the conference venue or remotely via video conference. In both cases, authors must be available throughout the session to answer questions from participants.</p>
       <p>A certificate of poster presentation will be delivered to you on site or sent digitally after the conference.</p>
       <p>Please complete your registration at: <a href="${REGISTRATION_LINK}" style="color:${BRAND_COLOR};">Registration Link</a></p>
+      ${cameraReadyHtml}
       <hr style="border:none;border-top:1px solid #ddd;margin:20px 0;">
       <p><strong>----------------------- PLAGIARISM CHECK ---------------------</strong><br>${plagiarismText}</p>
       ${reviewsHtml}

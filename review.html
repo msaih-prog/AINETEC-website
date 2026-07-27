@@ -64,6 +64,7 @@
   .decision-btn.rejected{border-color:#ff6b5b;background:rgba(255,107,91,0.1);color:#ff6b5b;}
   .decision-btn.horssujet{border-color:#8fb8ae;background:rgba(143,184,174,0.12);color:#8fb8ae;}
   .decision-btn.acceptedposter{border-color:#8b9bff;background:rgba(139,155,255,0.14);color:#8b9bff;}
+  .decision-btn.origin-active{border-color:#4de1c7;background:rgba(77,225,199,0.12);color:#4de1c7;}
   .hors-sujet-official{background:var(--input-bg);border:1.5px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--muted);font-size:0.85rem;line-height:1.6;}
   .btn-row{display:flex;gap:10px;margin-top:16px;justify-content:flex-end;flex-wrap:wrap;}
   .btn{padding:10px 20px;border:none;border-radius:8px;font-size:0.9rem;font-family:inherit;font-weight:600;cursor:pointer;}
@@ -201,6 +202,14 @@
           <label style="margin-top:10px;">Optional chair remark (appended to the official message)</label>
           <textarea id="pf-hors-sujet-remark" placeholder="Optional — appended at the end of the official message if filled in"></textarea>
         </div>
+        <div class="form-group full" id="origin-block" style="display:none;">
+          <label>Participant Origin *</label>
+          <div class="decision-row" style="margin-top:6px;">
+            <button type="button" class="decision-btn" id="btn-origin-moroccan" onclick="setParticipantOrigin('Moroccan')">🇲🇦 Moroccan</button>
+            <button type="button" class="decision-btn" id="btn-origin-international" onclick="setParticipantOrigin('International')">🌍 International</button>
+          </div>
+          <p style="color:var(--muted);font-size:0.78rem;margin-top:6px;">Required for Accepted / Accepted (Poster) — determines which camera-ready link is sent. "Send Decision" stays disabled until this is set and saved.</p>
+        </div>
       </div>
 
       <p style="color:var(--muted);font-size:0.82rem;">
@@ -235,6 +244,7 @@
 let papers = [];
 let editingPaperId = null;
 let currentDecision = null;
+let currentParticipantOrigin = null;
 
 async function checkLogin() {
   const email = document.getElementById('email-input').value.trim();
@@ -272,7 +282,7 @@ async function logout() {
 async function loadPapers() {
   const { data, error } = await sb
     .from('papers')
-    .select('id, paper_id, titre, email_auteur, nom_auteur, prenom_auteur, ithenticate, decision, decision_remark, statut, date_envoi_decision, assignments(id, num_reviewer, score, commentaire, statut, reviewer:reviewers(nom, prenom, email))')
+    .select('id, paper_id, titre, email_auteur, nom_auteur, prenom_auteur, ithenticate, decision, decision_remark, participant_origin, statut, date_envoi_decision, assignments(id, num_reviewer, score, commentaire, statut, reviewer:reviewers(nom, prenom, email))')
     .order('created_at');
   if (error) { showToast(error.message, 'error'); return; }
   papers = data || [];
@@ -372,6 +382,7 @@ function editPaper(id) {
   if (!p) return;
   editingPaperId = id;
   currentDecision = p.decision || null;
+  currentParticipantOrigin = p.participant_origin || null;
   document.getElementById('paper-form-title').textContent = '✏️ Edit Paper — ' + p.paper_id;
   document.getElementById('pf-paper-id').value = p.paper_id || '';
   document.getElementById('pf-email').value = p.email_auteur || '';
@@ -387,6 +398,12 @@ function setDecision(val) {
   currentDecision = val;
   updateDecisionButtons();
 }
+
+function setParticipantOrigin(val) {
+  currentParticipantOrigin = val;
+  updateDecisionButtons();
+}
+
 function updateDecisionButtons() {
   document.getElementById('btn-accept').className = 'decision-btn' + (currentDecision === 'Accepted' ? ' accepted' : '');
   document.getElementById('btn-reject').className = 'decision-btn' + (currentDecision === 'Rejected' ? ' rejected' : '');
@@ -394,6 +411,9 @@ function updateDecisionButtons() {
   document.getElementById('btn-accepted-poster').className = 'decision-btn' + (currentDecision === 'Accepted_Poster' ? ' acceptedposter' : '');
   document.getElementById('hors-sujet-block').style.display = currentDecision === 'Hors_Sujet' ? 'block' : 'none';
   document.getElementById('save-send-btn').style.display = currentDecision === 'Hors_Sujet' ? 'inline-block' : 'none';
+  document.getElementById('origin-block').style.display = (currentDecision === 'Accepted' || currentDecision === 'Accepted_Poster') ? 'block' : 'none';
+  document.getElementById('btn-origin-moroccan').className = 'decision-btn' + (currentParticipantOrigin === 'Moroccan' ? ' origin-active' : '');
+  document.getElementById('btn-origin-international').className = 'decision-btn' + (currentParticipantOrigin === 'International' ? ' origin-active' : '');
 }
 
 async function savePaper() {
@@ -407,6 +427,7 @@ async function savePaper() {
   const payload = {
     email_auteur, titre, ithenticate, decision: currentDecision,
     decision_remark: document.getElementById('pf-hors-sujet-remark').value.trim() || null,
+    participant_origin: currentParticipantOrigin || null,
   };
   const btn = document.getElementById('save-btn');
   btn.textContent = 'Saving...'; btn.disabled = true;
@@ -504,6 +525,9 @@ async function sendDecision(id) {
     const hasIthenticate = p.ithenticate !== null && p.ithenticate !== undefined;
     if (!allSubmitted) { showToast('Please wait for all reviews before sending!', 'error'); return; }
     if (!hasIthenticate) { showToast('Please enter the iThenticate similarity percentage before sending!', 'error'); return; }
+  }
+  if ((p.decision === 'Accepted' || p.decision === 'Accepted_Poster') && !p.participant_origin) {
+    showToast('Please set the Participant Origin (Moroccan/International) before sending!', 'error'); return;
   }
   const label = p.decision === 'Hors_Sujet' ? 'Hors Sujet' : p.decision === 'Accepted_Poster' ? 'Accepted (Poster)' : p.decision;
   if (!confirm('Send ' + label + ' notification to ' + p.email_auteur + '?')) return;
