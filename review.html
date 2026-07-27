@@ -76,8 +76,8 @@
   .search-input::placeholder{color:var(--muted);}
   .search-input:focus{border-color:var(--sky-blue);}
   .papers-grid{display:grid;gap:12px;}
-  .paper-card{background:var(--card-bg);border-radius:10px;border:1px solid var(--border);padding:1.25rem;transition:border-color 0.2s,box-shadow 0.2s;}
-  .paper-card.ready{background:rgba(56,113,193,0.12);border-color:#3871c1;}
+  .paper-card{background:var(--card-bg);border-radius:10px;border:1px solid var(--border);border-left:4px solid transparent;padding:1.25rem;transition:background-color 0.2s,border-color 0.2s,box-shadow 0.2s;}
+  .paper-card.ready{background:#0d3d35;border-color:#4de1c7;border-left:4px solid #4de1c7;box-shadow:0 0 0 1px rgba(77,225,199,0.25);}
   .paper-card:hover{border-color:var(--sky-blue);box-shadow:0 4px 20px rgba(43,63,224,0.08);}
   .paper-card-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;gap:12px;}
   .paper-id{font-size:0.72rem;font-weight:700;color:var(--sky-blue);letter-spacing:1px;text-transform:uppercase;}
