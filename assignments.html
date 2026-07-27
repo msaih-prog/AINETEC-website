@@ -768,7 +768,24 @@ async function deleteAssignment(id) {
   loadAll();
 }
 
+// Checks that the paper's PDF/DOCX is actually present in the "papers" Storage bucket
+// before sending the email — avoids sending a review request for a missing file.
+async function paperFileExists(paperID) {
+  try {
+    const { data, error } = await sb.storage.from('papers').list('', { search: paperID });
+    if (error) return true; // if the check itself fails, don't block sending
+    return (data || []).some(f => f.name === `${paperID}.pdf` || f.name === `${paperID}.docx`);
+  } catch (e) { return true; }
+}
+
 async function envoyerEmail(assignmentId) {
+  const a = assignments.find(x => x.id === assignmentId);
+  const paper = a ? papers.find(p => p.id === a.paper_id) : null;
+  const paperID = paper ? paper.paper_id : null;
+  const fileExists = paperID ? await paperFileExists(paperID) : true;
+  if (!fileExists) {
+    if (!confirm(`⚠️ Warning: the PDF for paper ID ${paperID} has not been uploaded to Supabase Storage yet. The reviewer will receive the email but won't be able to download the paper. Send the email anyway?`)) return;
+  }
   showToast('Sending…');
   const { data, error } = await sb.functions.invoke('send-email', { body: { action: 'envoyerEmailReviewer', assignmentId } });
   if (error || !data?.succes) { showToast((data && data.message) || error.message, true); return; }
