@@ -784,7 +784,8 @@ async function envoyerEmail(assignmentId) {
   const paperID = paper ? paper.paper_id : null;
   const fileExists = paperID ? await paperFileExists(paperID) : true;
   if (!fileExists) {
-    if (!confirm(`⚠️ Warning: the PDF for paper ID ${paperID} has not been uploaded to Supabase Storage yet. The reviewer will receive the email but won't be able to download the paper. Send the email anyway?`)) return;
+    showToast(`❌ Cannot send the email: the PDF for paper ID ${paperID} has not been uploaded yet. Please upload the paper's PDF before sending the invitation to the reviewer.`, true);
+    return;
   }
   showToast('Sending…');
   const { data, error } = await sb.functions.invoke('send-email', { body: { action: 'envoyerEmailReviewer', assignmentId } });
