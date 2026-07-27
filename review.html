@@ -239,6 +239,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
+<script src="camera-ready-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 let papers = [];
@@ -279,6 +280,16 @@ async function logout() {
   }
 })();
 
+let cameraReadyPaperIds = new Set();
+
+async function loadCameraReadyStatus() {
+  try {
+    const { data, error } = await crSb.rpc('registered_paper_ids', { p_conference: 'AINETEC' });
+    if (error) throw error;
+    cameraReadyPaperIds = new Set((data || []).map(String));
+  } catch (e) { console.error('Camera-ready status check failed:', e); }
+}
+
 async function loadPapers() {
   const { data, error } = await sb
     .from('papers')
@@ -286,6 +297,7 @@ async function loadPapers() {
     .order('created_at');
   if (error) { showToast(error.message, 'error'); return; }
   papers = data || [];
+  await loadCameraReadyStatus();
   renderStats();
   renderPapers();
 }
@@ -349,6 +361,7 @@ function renderPapers() {
       <div class="paper-meta">
         ${p.ithenticate !== null && p.ithenticate !== undefined ? `<span class="meta-badge meta-ith">iThenticate: ${p.ithenticate}%</span>` : ''}
         ${p.decision ? (() => { const m = decisionMeta(p.decision); return `<span class="meta-badge" style="background:${m.bg};color:${m.color};border-color:${m.border}">${m.icon} ${m.label}</span>`; })() : ''}
+        ${cameraReadyPaperIds.has(String(p.paper_id)) ? `<span class="meta-badge" style="background:rgba(139,155,255,0.12);color:#8b9bff;border-color:rgba(139,155,255,0.4);">📎 Camera-Ready reçu</span>` : ''}
       </div>
       <div class="reviews-list">
         ${assigns.length === 0 ? '<div class="review-empty">No reviewer assigned for this paper (see Assignments)</div>' : assigns.map(a => `

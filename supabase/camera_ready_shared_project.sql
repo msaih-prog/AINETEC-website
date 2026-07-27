@@ -74,6 +74,19 @@ as $$
 $$;
 grant execute on function registration_exists(text, text) to anon;
 
+-- Version "en masse" pour review.html : un seul appel renvoie tous les paper_id
+-- ayant une soumission camera-ready pour une conférence, au lieu d'un appel par
+-- papier. Ne renvoie que des paper_id (jamais nom/email/téléphone), donc sans
+-- risque même si la clé anon est visible publiquement.
+create or replace function registered_paper_ids(p_conference text)
+returns setof text
+language sql
+security definer
+as $$
+  select paper_id from registrations where conference = p_conference;
+$$;
+grant execute on function registered_paper_ids(text) to anon;
+
 -- RLS : le formulaire public (clé anon) peut uniquement AJOUTER une inscription,
 -- jamais lire/modifier/supprimer les inscriptions des autres.
 alter table registrations enable row level security;

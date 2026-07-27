@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Camera-Ready Submission — AINETEC 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --plaster:#f3f1ec; --ink:#15171c; --muted:#5b584f; --line:#cdc7ba;
+  --majorelle:#2b3fe0; --majorelle-soft:#dde1fb; --teal:#1c7a5c; --teal-soft:#dcece4; --white:#ffffff;
+  --red:#d13a2f;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Work Sans',ui-sans-serif,system-ui,sans-serif;color:var(--ink);background:var(--plaster);overflow-x:hidden;font-size:16px;line-height:1.6;}
+h1,h2,h3,h4{font-family:'Unbounded',ui-sans-serif,sans-serif;font-weight:800;letter-spacing:-0.01em;}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;}
+a{color:inherit;}
+.topbar{background:var(--ink);color:#e7e4dc;padding:.5rem 2rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;font-size:.78rem;}
+.topbar span.mono{color:#9b98e0;}
+nav{background:var(--plaster);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1000;}
+.nav-inner{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:76px;gap:1.5rem;}
+.nav-logo{display:flex;align-items:center;gap:.7rem;text-decoration:none;}
+.logo-mark{width:38px;height:38px;border-radius:2px;flex-shrink:0;display:block;object-fit:contain;}
+.nav-logo .wordmark{font-family:'Unbounded';font-weight:800;font-size:1.05rem;letter-spacing:-0.01em;}
+.nav-logo .wordmark b{color:var(--majorelle);}
+.nav-menu{display:flex;list-style:none;gap:2rem;align-items:center;}
+.nav-menu a{font-size:.8rem;font-weight:600;text-decoration:none;color:var(--ink);text-transform:uppercase;letter-spacing:.04em;padding:.4rem 0;border-bottom:2px solid transparent;}
+.nav-menu a:hover{color:var(--majorelle);border-color:var(--majorelle);}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;}
+.hamburger span{width:24px;height:2px;background:var(--ink);}
+.page-header{padding:3.6rem 2rem 3.2rem;background:var(--ink);}
+.page-header-inner{max-width:1240px;margin:0 auto;}
+.page-header h1{font-size:clamp(1.8rem,3.4vw,2.7rem);color:#4de1c7;}
+.page-header p{color:#a29e91;margin-top:.7rem;font-size:.95rem;}
+.container{max-width:900px;margin:0 auto;padding:0 2rem;}
+section{padding:3rem 0 5rem;}
+
+.state-card{background:var(--white);border:1px solid var(--line);padding:2.5rem 2rem;text-align:center;margin:2rem 0;}
+.state-card h2{font-size:1.2rem;margin-bottom:.6rem;}
+.state-card p{color:var(--muted);font-size:.9rem;}
+.state-card.error{border-color:var(--red);}
+.state-card.error h2{color:var(--red);}
+.state-card.success{border-color:var(--teal);}
+.state-card.success h2{color:var(--teal);}
+
+.sec-tag{font-family:'IBM Plex Mono';font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--majorelle);margin-bottom:.4rem;}
+.sec-title{font-size:1.2rem;margin-bottom:1.4rem;}
+
+.form-card{background:var(--white);border:1px solid var(--line);padding:2rem;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;}
+.form-group{display:flex;flex-direction:column;gap:.4rem;}
+.form-group.full{grid-column:1/-1;}
+.form-group label{font-size:.72rem;font-weight:700;color:var(--majorelle);text-transform:uppercase;letter-spacing:.05em;}
+.form-group input[type="text"],.form-group input[type="email"],.form-group input[type="tel"],.form-group select{
+  padding:.7rem .9rem;border:1px solid var(--line);border-radius:2px;font-size:.92rem;font-family:inherit;outline:none;background:var(--white);color:var(--ink);
+}
+.form-group input:focus,.form-group select:focus{border-color:var(--majorelle);}
+.radio-row{display:flex;gap:1.5rem;flex-wrap:wrap;padding-top:.3rem;}
+.radio-option{display:flex;align-items:center;gap:.5rem;font-size:.9rem;cursor:pointer;}
+.radio-option input{width:16px;height:16px;cursor:pointer;}
+.file-group{border:1.5px dashed var(--line);padding:1rem 1.2rem;margin-top:.4rem;}
+.file-group label{display:block;margin-bottom:.5rem;}
+.file-group input[type="file"]{font-size:.85rem;font-family:inherit;}
+.file-hint{font-size:.76rem;color:var(--muted);margin-top:.4rem;}
+.file-name-ok{font-size:.78rem;color:var(--teal);font-weight:600;margin-top:.3rem;}
+.section-divider{border-top:2px solid var(--plaster);margin:1.6rem 0;padding-top:1.6rem;}
+.submit-btn{width:100%;padding:1rem;background:var(--majorelle);color:#fff;border:none;font-size:.95rem;font-weight:700;font-family:inherit;cursor:pointer;margin-top:1.6rem;}
+.submit-btn:hover{background:#2233b8;}
+.submit-btn:disabled{opacity:.6;cursor:not-allowed;}
+.form-error{color:var(--red);font-size:.85rem;margin-top:1rem;display:none;}
+
+.pay-note{border:1px solid var(--line);background:var(--white);margin-top:.5rem;}
+.pay-note-title{font-family:'IBM Plex Mono';font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--majorelle);padding:.9rem 1.2rem;border-bottom:1px solid var(--line);background:var(--majorelle-soft);}
+.pay-note-body{padding:1.2rem;font-size:.88rem;line-height:1.8;}
+.pay-note-body strong{color:var(--majorelle);}
+
+footer{background:var(--ink);color:#c9c6bc;padding:3rem 2rem 0;margin-top:2rem;}
+.footer-grid{max-width:1240px;margin:0 auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:1.5rem;padding-bottom:2rem;}
+.footer-links{list-style:none;display:flex;flex-direction:column;gap:.4rem;}
+.footer-links a{font-size:.84rem;text-decoration:none;color:#c9c6bc;}
+.footer-links a:hover{color:#7c8cff;}
+.footer-bottom{max-width:1240px;margin:0 auto;padding:1.2rem 0;font-size:.76rem;color:#726f66;border-top:1px solid #2b2d33;}
+
+@media(max-width:720px){
+  .nav-menu{display:none;}
+  .hamburger{display:flex;}
+  .form-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>Marrakech, Morocco <span class="mono">·</span> June 1–3, 2027</div>
+  <div class="mono">ainetec@isga.ma</div>
+</div>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <img class="logo-mark" src="Logo_AINETEC.png" alt="AINETEC 2027 logo" onerror="this.style.display='none'">
+      <span class="wordmark">AINETEC <b>2027</b></span>
+    </a>
+    <ul class="nav-menu" id="navMenu">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="submission.html">Submission</a></li>
+      <li><a href="registration.html">Registration</a></li>
+    </ul>
+    <button class="hamburger" onclick="document.getElementById('navMenu').classList.toggle('open')">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <h1>Camera-Ready Submission</h1>
+    <p>AINETEC 2027 — Marrakech, Morocco</p>
+  </div>
+</div>
+
+<section>
+  <div class="container">
+
+    <div id="loading-state" class="state-card">
+      <h2>Loading…</h2>
+      <p>Please wait while we verify your link.</p>
+    </div>
+
+    <div id="invalid-state" class="state-card error" style="display:none;">
+      <h2>⚠️ Invalid or Expired Link</h2>
+      <p>This camera-ready link isn't recognized. Please use the link sent to you in your acceptance email, or contact <a href="mailto:ainetec@isga.ma">ainetec@isga.ma</a>.</p>
+    </div>
+
+    <div id="success-state" class="state-card success" style="display:none;">
+      <h2>✅ Submission Received</h2>
+      <p>Thank you — your camera-ready submission has been received. A confirmation email has been sent to your address.</p>
+    </div>
+
+    <div id="form-wrapper" style="display:none;">
+      <div class="sec-tag" id="mode-tag">Camera-Ready</div>
+      <h2 class="sec-title">Submission Form</h2>
+
+      <form class="form-card" id="cr-form">
+        <div class="form-grid">
+          <div class="form-group"><label>First Name *</label><input type="text" id="f-first-name" required></div>
+          <div class="form-group"><label>Last Name *</label><input type="text" id="f-last-name" required></div>
+          <div class="form-group"><label>Paper ID *</label><input type="text" id="f-paper-id" required></div>
+          <div class="form-group"><label>Email *</label><input type="email" id="f-email" required></div>
+          <div class="form-group"><label>Phone *</label><input type="tel" id="f-phone" required></div>
+          <div class="form-group"><label>University *</label><input type="text" id="f-university" required></div>
+          <div class="form-group full"><label>Laboratory *</label><input type="text" id="f-laboratory" required></div>
+
+          <div class="form-group full">
+            <label>Participant Category *</label>
+            <select id="f-category" required>
+              <option value="">-- Select --</option>
+              <option value="PhD Student (Moroccan)">PhD Student (Moroccan)</option>
+              <option value="PhD Student (International)">PhD Student (International)</option>
+              <option value="Professor / Researcher">Professor / Researcher</option>
+              <option value="Industrial">Industrial</option>
+              <option value="Non Author Listener (Attendee)">Non Author Listener (Attendee)</option>
+            </select>
+          </div>
+
+          <div class="form-group full">
+            <label>Preferred Presentation Mode *</label>
+            <div class="radio-row">
+              <label class="radio-option"><input type="radio" name="presentation-mode" value="In Person" required> In Person</label>
+              <label class="radio-option"><input type="radio" name="presentation-mode" value="Online"> Online</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-divider">
+          <div class="sec-tag">Required Files</div>
+          <div id="files-wrapper"></div>
+        </div>
+
+        <div class="section-divider">
+          <div class="sec-tag">Payment</div>
+          <div id="bank-details-wrapper"></div>
+        </div>
+
+        <div class="form-error" id="form-error"></div>
+        <button type="submit" class="submit-btn" id="submit-btn">Submit Camera-Ready</button>
+      </form>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="wordmark" style="font-family:'Unbounded';font-weight:800;color:#fff;font-size:1.1rem;">AINETEC <b style="color:#7c8cff;">2027</b></div>
+    </div>
+    <div>
+      <h4 style="font-size:.72rem;color:#fff;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.8rem;">Contact</h4>
+      <ul class="footer-links">
+        <li><a href="mailto:ainetec@isga.ma">ainetec@isga.ma</a></li>
+        <li><a href="registration.html">Registration</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2027 AINETEC — ISGA Campus Marrakech.</div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="camera-ready-config.js"></script>
+<script>
+const CONFERENCE_CODE = 'AINETEC';
+
+// Catégories de fichiers requises selon le type de présentation — chemin de
+// stockage exact : {CONFERENCE}/{Oral|Poster}/{catégorie}/{n}.ext
+const FILE_SPECS = {
+  Oral: [
+    { category: 'Payment_Proof', label: 'Payment Proof', hint: 'PDF or Word, max 10MB', accept: '.pdf,.doc,.docx', maxMB: 10, exts: ['pdf','doc','docx'] },
+    { category: 'Copyright_Form', label: 'Copyright Form', hint: 'PDF, max 10MB', accept: '.pdf', maxMB: 10, exts: ['pdf'] },
+    { category: 'Camera_Ready', label: 'Camera-Ready Paper', hint: 'PDF, max 100MB', accept: '.pdf', maxMB: 100, exts: ['pdf'] },
+    { category: 'Source_Files', label: 'Source Files', hint: 'ZIP, RAR, Word or LaTeX (.tex), max 100MB', accept: '.zip,.rar,.doc,.docx,.tex', maxMB: 100, exts: ['zip','rar','doc','docx','tex'] },
+  ],
+  Poster: [
+    { category: 'Payment_Proof', label: 'Payment Proof', hint: 'PDF or Word, max 10MB', accept: '.pdf,.doc,.docx', maxMB: 10, exts: ['pdf','doc','docx'] },
+  ],
+};
+
+let resolvedType = null;   // 'Oral' | 'Poster'
+let resolvedOrigin = null; // 'Moroccan' | 'International'
+
+function getExt(filename) {
+  return (filename.split('.').pop() || '').toLowerCase();
+}
+
+function showError(msg) {
+  const el = document.getElementById('form-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+function clearError() {
+  document.getElementById('form-error').style.display = 'none';
+}
+
+async function init() {
+  const token = new URLSearchParams(window.location.search).get('token');
+  if (!token) { showInvalid(); return; }
+
+  try {
+    const { data: cfg, error } = await sb.from('config')
+      .select('camera_ready_token_oral_moroccan, camera_ready_token_oral_international, camera_ready_token_poster_moroccan, camera_ready_token_poster_international, bank_details_moroccan, bank_details_international')
+      .eq('id', 1)
+      .single();
+    if (error || !cfg) { showInvalid(); return; }
+
+    if (token === cfg.camera_ready_token_oral_moroccan) { resolvedType = 'Oral'; resolvedOrigin = 'Moroccan'; }
+    else if (token === cfg.camera_ready_token_oral_international) { resolvedType = 'Oral'; resolvedOrigin = 'International'; }
+    else if (token === cfg.camera_ready_token_poster_moroccan) { resolvedType = 'Poster'; resolvedOrigin = 'Moroccan'; }
+    else if (token === cfg.camera_ready_token_poster_international) { resolvedType = 'Poster'; resolvedOrigin = 'International'; }
+    else { showInvalid(); return; }
+
+    renderForm(cfg);
+  } catch (e) {
+    console.error(e);
+    showInvalid();
+  }
+}
+
+function showInvalid() {
+  document.getElementById('loading-state').style.display = 'none';
+  document.getElementById('invalid-state').style.display = 'block';
+}
+
+function renderForm(cfg) {
+  document.getElementById('loading-state').style.display = 'none';
+  document.getElementById('mode-tag').textContent = `${resolvedType} Presentation — ${resolvedOrigin}`;
+
+  const filesWrapper = document.getElementById('files-wrapper');
+  filesWrapper.innerHTML = FILE_SPECS[resolvedType].map(spec => `
+    <div class="file-group">
+      <label>${spec.label} *</label>
+      <input type="file" id="file-${spec.category}" accept="${spec.accept}" data-category="${spec.category}" data-maxmb="${spec.maxMB}" data-exts="${spec.exts.join(',')}" required>
+      <div class="file-hint">${spec.hint}</div>
+      <div class="file-name-ok" id="file-ok-${spec.category}"></div>
+    </div>
+  `).join('');
+  filesWrapper.querySelectorAll('input[type="file"]').forEach(input => {
+    input.addEventListener('change', () => validateFileInput(input));
+  });
+
+  const bankHtml = resolvedOrigin === 'Moroccan' ? cfg.bank_details_moroccan : cfg.bank_details_international;
+  document.getElementById('bank-details-wrapper').innerHTML = `
+    <div class="pay-note">
+      <div class="pay-note-title">Bank Details — ${resolvedOrigin === 'Moroccan' ? 'Morocco (RIB)' : 'International (US LLC)'}</div>
+      <div class="pay-note-body">${bankHtml || '<em>Bank details not configured yet — please contact the organizing committee.</em>'}</div>
+    </div>
+  `;
+
+  document.getElementById('form-wrapper').style.display = 'block';
+}
+
+function validateFileInput(input) {
+  const okEl = document.getElementById('file-ok-' + input.dataset.category);
+  okEl.textContent = '';
+  const file = input.files[0];
+  if (!file) return;
+  const ext = getExt(file.name);
+  const allowedExts = input.dataset.exts.split(',');
+  const maxBytes = Number(input.dataset.maxmb) * 1024 * 1024;
+  if (!allowedExts.includes(ext)) {
+    showError(`"${file.name}" has an unsupported file type for this field.`);
+    input.value = '';
+    return;
+  }
+  if (file.size > maxBytes) {
+    showError(`"${file.name}" is too large (max ${input.dataset.maxmb}MB).`);
+    input.value = '';
+    return;
+  }
+  clearError();
+  okEl.textContent = `✓ ${file.name} (${(file.size / 1024 / 1024).toFixed(1)}MB)`;
+}
+
+document.getElementById('cr-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  clearError();
+
+  const firstName = document.getElementById('f-first-name').value.trim();
+  const lastName = document.getElementById('f-last-name').value.trim();
+  const paperId = document.getElementById('f-paper-id').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  const phone = document.getElementById('f-phone').value.trim();
+  const university = document.getElementById('f-university').value.trim();
+  const laboratory = document.getElementById('f-laboratory').value.trim();
+  const category = document.getElementById('f-category').value;
+  const presentationMode = (document.querySelector('input[name="presentation-mode"]:checked') || {}).value;
+
+  if (!firstName || !lastName || !paperId || !email || !phone || !university || !laboratory || !category || !presentationMode) {
+    showError('Please fill in all required fields.');
+    return;
+  }
+
+  const fileInputs = Array.from(document.querySelectorAll('#files-wrapper input[type="file"]'));
+  for (const input of fileInputs) {
+    if (!input.files[0]) {
+      showError(`Please attach the required file: ${input.dataset.category.replace('_', ' ')}.`);
+      return;
+    }
+  }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true; btn.textContent = 'Submitting…';
+
+  try {
+    // 1) Upload chaque fichier requis, en réservant un numéro séquentiel atomique
+    //    par (conférence, type de présentation, catégorie de fichier).
+    for (const input of fileInputs) {
+      const file = input.files[0];
+      const category2 = input.dataset.category;
+      const ext = getExt(file.name);
+      const { data: seq, error: seqError } = await crSb.rpc('get_next_seq', {
+        p_conference: CONFERENCE_CODE, p_type: resolvedType, p_category: category2,
+      });
+      if (seqError) throw seqError;
+      const path = `${CONFERENCE_CODE}/${resolvedType}/${category2}/${seq}.${ext}`;
+      const { error: upError } = await crSb.storage.from('camera-ready').upload(path, file, { contentType: file.type || 'application/octet-stream' });
+      if (upError) throw upError;
+    }
+
+    // 2) Enregistre l'inscription.
+    const { error: insError } = await crSb.from('registrations').insert({
+      conference: CONFERENCE_CODE,
+      first_name: firstName, last_name: lastName, paper_id: paperId,
+      email, phone, university, laboratory, category,
+      presentation_mode: presentationMode,
+      type_presentation: resolvedType,
+      country_group: resolvedOrigin,
+    });
+    if (insError) throw insError;
+
+    // 3) Email de confirmation (fonction publique dédiée, pas d'auth admin requise).
+    try {
+      await sb.functions.invoke('camera-ready-confirm', {
+        body: { firstName, lastName, email, paperId },
+      });
+    } catch (confirmErr) {
+      console.error('Confirmation email failed (registration was still saved):', confirmErr);
+    }
+
+    document.getElementById('form-wrapper').style.display = 'none';
+    document.getElementById('success-state').style.display = 'block';
+  } catch (err) {
+    console.error(err);
+    showError('Error: ' + (err.message || 'Something went wrong. Please try again or contact ainetec@isga.ma.'));
+    btn.disabled = false; btn.textContent = 'Submit Camera-Ready';
+  }
+});
+
+init();
+</script>
+</body>
+</html>
