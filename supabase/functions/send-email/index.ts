@@ -279,14 +279,17 @@ async function sendDecision(paperId: string) {
       ${DO_NOT_REPLY_NOTE}
     </div>`;
   } else if (p.decision === "Accepted_Poster") {
-    sujet = `[AINETEC 2027] Acceptance Notification (Poster) – Paper ID ${p.paper_id}`;
+    sujet = `[AINETEC 2027] Acceptance Notification – Paper ID ${p.paper_id}`;
     html = `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.8;color:#1c2b3a;max-width:700px;">
       <p>Dear Corresponding Author,</p>
       <p>Greetings from AINETEC 2027.</p>
-      <p>We are delighted to let you know that your paper: <strong>ID ${p.paper_id}: "${p.titre}"</strong> has been accepted for a <strong>poster presentation</strong> at <strong>${CONFERENCE}</strong>, ${DATES}.</p>
-      <p>Please note that, as a poster presentation, your paper will <strong>not be published in the Springer LNCS proceedings</strong>. A certificate of participation and poster presentation will be sent to you on the day of the conference.</p>
-      <p>Please complete your registration before the conference at: <a href="${REGISTRATION_LINK}" style="color:${BRAND_COLOR};">Registration Link</a></p>
-      <p><strong>SUBMISSION:</strong> ${p.paper_id}<br><strong>TITLE:</strong> ${p.titre}</p>
+      <p>We are pleased to inform you that your paper: <strong>ID ${p.paper_id}: "${p.titre}"</strong> has been accepted for a poster presentation at <strong>${CONFERENCE}</strong>, ${DATES}.</p>
+      <p>Please note that, as a poster presentation, your paper will <strong>not be published in the Springer LNCS proceedings</strong>.</p>
+      <p>You are required to present your poster during the dedicated poster session of the conference. Poster presentations may be delivered either in person at the conference venue or remotely via video conference. In both cases, authors must be available throughout the session to answer questions from participants.</p>
+      <p>A certificate of poster presentation will be delivered to you on site or sent digitally after the conference.</p>
+      <p>Please complete your registration at: <a href="${REGISTRATION_LINK}" style="color:${BRAND_COLOR};">Registration Link</a></p>
+      <hr style="border:none;border-top:1px solid #ddd;margin:20px 0;">
+      <p><strong>----------------------- PLAGIARISM CHECK ---------------------</strong><br>${plagiarismText}</p>
       ${reviewsHtml}
       <p>With our highest regards,<br>The Organizing Committee<br>AINETEC 2027<br>
       <a href="${SITE_URL}" style="color:${BRAND_COLOR};">${SITE_URL.replace("https://", "")}</a> | <a href="mailto:${CHAIR_EMAIL}" style="color:${BRAND_COLOR};">${CHAIR_EMAIL}</a></p>
