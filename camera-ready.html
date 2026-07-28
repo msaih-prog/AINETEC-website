@@ -357,7 +357,10 @@ document.getElementById('cr-form').addEventListener('submit', async (e) => {
 
   try {
     // 1) Upload chaque fichier requis, en réservant un numéro séquentiel atomique
-    //    par (conférence, type de présentation, catégorie de fichier).
+    //    par (conférence, type de présentation, catégorie de fichier). Le chemin de
+    //    chaque fichier est gardé (par catégorie) pour être enregistré avec
+    //    l'inscription : c'est ce que payments.html utilise pour les téléchargements.
+    const filePaths = {};
     for (const input of fileInputs) {
       const file = input.files[0];
       const category2 = input.dataset.category;
@@ -369,6 +372,7 @@ document.getElementById('cr-form').addEventListener('submit', async (e) => {
       const path = `${CONFERENCE_CODE}/${resolvedType}/${category2}/${seq}.${ext}`;
       const { error: upError } = await crSb.storage.from('camera-ready').upload(path, file, { contentType: file.type || 'application/octet-stream' });
       if (upError) throw upError;
+      filePaths[category2] = path;
     }
 
     // 2) Enregistre l'inscription.
@@ -379,6 +383,10 @@ document.getElementById('cr-form').addEventListener('submit', async (e) => {
       presentation_mode: presentationMode,
       type_presentation: resolvedType,
       country_group: resolvedOrigin,
+      payment_proof_path: filePaths['Payment_Proof'] || null,
+      copyright_form_path: filePaths['Copyright_Form'] || null,
+      camera_ready_path: filePaths['Camera_Ready'] || null,
+      source_files_path: filePaths['Source_Files'] || null,
     });
     if (insError) throw insError;
 
