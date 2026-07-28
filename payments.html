@@ -47,6 +47,8 @@
 
   .bulk-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:1.5rem;justify-content:flex-end;}
   .btn{padding:10px 18px;border:none;border-radius:8px;font-size:0.86rem;font-family:inherit;font-weight:600;cursor:pointer;}
+  .btn-danger{background:#c0392b;color:var(--white);}
+  .btn-danger:hover{background:#992d22;}
   .btn-sky{background:var(--sky-blue);color:#0d2624;}
   .btn-sky:hover{background:var(--mid-blue);color:#ffffff;}
   .btn-orange{background:var(--mid-blue);color:#ffffff;}
@@ -143,6 +145,7 @@
     </div>
 
     <div class="bulk-row">
+      <button class="btn btn-danger" id="delete-all-btn" onclick="deleteAllRegistrations()" style="margin-right:auto;">🗑️ Delete All</button>
       <button class="btn btn-sky" id="zip-copyright-btn" onclick="downloadAllZip('Copyright_Form', 'copyright_form_path')">📥 Download all Copyright Forms</button>
       <button class="btn btn-sky" id="zip-source-btn" onclick="downloadAllZip('Source_Files', 'source_files_path')">📥 Download all Source Files</button>
       <button class="btn btn-sky" id="zip-cr-btn" onclick="downloadAllZip('Camera_Ready', 'camera_ready_path')">📥 Download all Camera-Ready Papers</button>
@@ -394,6 +397,50 @@ async function remind(paperId, btn) {
   } catch (e) {
     showToast('Error: ' + e.message, 'error');
     btn.disabled = false; btn.textContent = '📧 Remind';
+  }
+}
+
+// Full deletion (registrations + Storage files) for AINETEC only, in the
+// separate Supabase project. Irreversible: there's no restore for this data
+// (unlike the papers/assignments backup in assignments.html) — so a JSON
+// export of the registrations is downloaded right before, as a safety net.
+async function deleteAllRegistrations() {
+  const first = confirm(
+    '⚠️ WARNING: this will PERMANENTLY delete ALL AINETEC camera-ready submissions ' +
+    '(registrations table) AND every already-uploaded file (Oral + Poster) in the separate Supabase project. ' +
+    'This action is IRREVERSIBLE. Continue?'
+  );
+  if (!first) return;
+
+  const btn = document.getElementById('delete-all-btn');
+  btn.disabled = true; const originalText = btn.textContent;
+
+  try {
+    btn.textContent = 'Backing up JSON...';
+    await loadDashboard();
+    const backup = JSON.stringify(registrations, null, 2);
+    const blob = new Blob([backup], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `ainetec_registrations_backup_${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+
+    const second = confirm(
+      `✅ JSON backup downloaded (${registrations.length} registration(s)). ` +
+      'Confirm permanent deletion of all AINETEC registrations and their Storage files?'
+    );
+    if (!second) { btn.disabled = false; btn.textContent = originalText; return; }
+
+    btn.textContent = 'Deleting...';
+    const { data, error } = await sb.functions.invoke('payments-admin', { body: { action: 'delete_all' } });
+    if (error) throw error;
+    if (!data.succes) throw new Error(data.message);
+    showToast(data.message, 'success');
+    setTimeout(() => location.reload(), 1200);
+  } catch (e) {
+    showToast('Error: ' + e.message, 'error');
+    btn.disabled = false; btn.textContent = originalText;
   }
 }
 

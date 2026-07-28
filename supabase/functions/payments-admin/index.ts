@@ -77,6 +77,34 @@ async function verifyPayment(registrationId: string, verified: boolean) {
   return { succes: true };
 }
 
+// Deletes, for THIS conference only, every "registrations" row and every
+// Storage file (Oral + Poster). Irreversible: the double-confirm and JSON
+// backup happen client-side in payments.html before this is called.
+const FILE_FOLDERS = [
+  ["Oral", "Payment_Proof"], ["Oral", "Copyright_Form"], ["Oral", "Camera_Ready"], ["Oral", "Source_Files"],
+  ["Poster", "Payment_Proof"],
+];
+
+async function deleteAll() {
+  const allPaths: string[] = [];
+  for (const [type, category] of FILE_FOLDERS) {
+    const folder = `${CONFERENCE_CODE}/${type}/${category}`;
+    const { data: files, error: listError } = await crAdmin.storage.from("camera-ready").list(folder, { limit: 1000 });
+    if (listError) return { succes: false, message: `List error (${folder}): ${listError.message}` };
+    for (const f of files || []) allPaths.push(`${folder}/${f.name}`);
+  }
+
+  if (allPaths.length > 0) {
+    const { error: removeError } = await crAdmin.storage.from("camera-ready").remove(allPaths);
+    if (removeError) return { succes: false, message: `File deletion error: ${removeError.message}` };
+  }
+
+  const { error: delError } = await crAdmin.from("registrations").delete().eq("conference", CONFERENCE_CODE);
+  if (delError) return { succes: false, message: `Registrations deletion error: ${delError.message}` };
+
+  return { succes: true, message: `${allPaths.length} file(s) and all ${CONFERENCE_CODE} registrations deleted.` };
+}
+
 async function remind(paperId: string) {
   const { data: p, error } = await supabaseAdmin
     .from("papers")
@@ -180,6 +208,9 @@ Deno.serve(async (req) => {
         break;
       case "remind":
         result = await remind(body.paperId);
+        break;
+      case "delete_all":
+        result = await deleteAll();
         break;
       default:
         result = { succes: false, message: "Unknown action." };
