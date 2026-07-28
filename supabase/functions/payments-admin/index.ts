@@ -42,7 +42,7 @@ const FROM_EMAIL = "conference@ainetec.com";
 async function dashboard() {
   const { data: acceptedPapers, error: pError } = await supabaseAdmin
     .from("papers")
-    .select("id, paper_id, titre, nom_auteur, prenom_auteur, email_auteur, decision, participant_origin, date_envoi_decision")
+    .select("id, paper_id, titre, nom_auteur, prenom_auteur, email_auteur, decision, participant_origin, date_envoi_decision, camera_ready_reminders_sent")
     .in("decision", ["Accepted", "Accepted_Poster"])
     .eq("statut", "Envoyé")
     .order("date_envoi_decision");
@@ -80,7 +80,7 @@ async function verifyPayment(registrationId: string, verified: boolean) {
 async function remind(paperId: string) {
   const { data: p, error } = await supabaseAdmin
     .from("papers")
-    .select("paper_id, titre, email_auteur, nom_auteur, prenom_auteur, decision, participant_origin, statut")
+    .select("paper_id, titre, email_auteur, nom_auteur, prenom_auteur, decision, participant_origin, statut, camera_ready_reminders_sent")
     .eq("id", paperId)
     .single();
   if (error || !p) return { succes: false, message: "Paper not found." };
@@ -124,7 +124,7 @@ async function remind(paperId: string) {
       from: `AINETEC 2027 Organizing Committee <${FROM_EMAIL}>`,
       to: [p.email_auteur],
       reply_to: CHAIR_EMAIL,
-      subject: `[AINETEC 2027] Reminder — Camera-Ready Submission Required – Paper ID ${p.paper_id}`,
+      subject: `[AINETEC 2027] Reminder - Camera-Ready Submission Required - Paper ID ${p.paper_id}`,
       html: `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.8;color:#1c2b3a;max-width:700px;">
         <p>Dear Corresponding Author,</p>
         <p>This is a <strong>friendly reminder</strong> that we have not yet received your camera-ready submission for paper <strong>ID ${p.paper_id}: "${p.titre}"</strong>, accepted at AINETEC 2027.</p>
@@ -143,7 +143,10 @@ async function remind(paperId: string) {
     return { succes: false, message: `Resend refused the send (${res.status}): ${errBody}` };
   }
 
-  return { succes: true, message: `Reminder sent to ${p.email_auteur}` };
+  const newCount = (p.camera_ready_reminders_sent || 0) + 1;
+  await supabaseAdmin.from("papers").update({ camera_ready_reminders_sent: newCount }).eq("id", paperId);
+
+  return { succes: true, message: `Reminder sent to ${p.email_auteur}`, remindersSent: newCount };
 }
 
 Deno.serve(async (req) => {

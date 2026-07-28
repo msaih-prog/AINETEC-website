@@ -64,6 +64,7 @@
   .remind-btn{background:rgba(139,155,255,0.15);color:var(--pending);border:1px solid rgba(139,155,255,0.5);padding:8px 16px;border-radius:6px;font-size:0.8rem;font-weight:700;cursor:pointer;font-family:inherit;}
   .remind-btn:hover{background:rgba(139,155,255,0.3);}
   .remind-btn:disabled{opacity:0.5;cursor:not-allowed;}
+  .remind-count{font-size:0.72rem;font-weight:700;color:var(--pending);white-space:nowrap;}
   .empty-state{text-align:center;padding:2rem;color:var(--muted);font-size:0.9rem;}
 
   .controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:1.2rem;}
@@ -281,7 +282,10 @@ function renderPending() {
         <div class="pending-info"><b>${escapeHtml(p.nom_auteur || '')} ${escapeHtml(p.prenom_auteur || '')}</b> — Paper ID ${escapeHtml(p.paper_id)}</div>
         <div class="pending-meta">${escapeHtml(p.titre)} · ${p.decision === 'Accepted' ? 'Oral' : 'Poster'} · Decision sent on ${p.date_envoi_decision ? new Date(p.date_envoi_decision).toLocaleDateString() : '—'}</div>
       </div>
-      <button class="remind-btn" onclick="remind('${p.id}', this)">📧 Remind</button>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="remind-count" id="remind-count-${p.id}">${p.camera_ready_reminders_sent > 0 ? `🔔 Reminded ${p.camera_ready_reminders_sent}×` : ''}</span>
+        <button class="remind-btn" onclick="remind('${p.id}', this)">📧 Remind</button>
+      </div>
     </div>
   `).join('');
 }
@@ -380,6 +384,13 @@ async function remind(paperId, btn) {
     if (!data.succes) throw new Error(data.message);
     showToast(data.message, 'success');
     btn.textContent = '✅ Sent';
+    if (typeof data.remindersSent === 'number') {
+      const countEl = document.getElementById('remind-count-' + paperId);
+      if (countEl) countEl.textContent = `🔔 Reminded ${data.remindersSent}×`;
+      const p = acceptedPapers.find(x => x.id === paperId);
+      if (p) p.camera_ready_reminders_sent = data.remindersSent;
+    }
+    setTimeout(() => { btn.disabled = false; btn.textContent = '📧 Remind'; }, 2000);
   } catch (e) {
     showToast('Error: ' + e.message, 'error');
     btn.disabled = false; btn.textContent = '📧 Remind';
