@@ -78,32 +78,32 @@ async function downloadAsAttachment(bucket: string, path: string, filename: stri
 // ===== Attestations =====
 const ATTESTATION_CONTENT: Record<string, { sujet: string; body: string; isProfessor: boolean }> = {
   Chair: {
-    sujet: "Attestation as General Chair – AINETEC 2027",
+    sujet: "Attestation as General Chair - AINETEC 2027",
     body: `We are pleased to present you with your official attestation as General Chair of ${CONFERENCE}, ${DATES}. Your leadership and dedication have been instrumental to the success of this event, and we are deeply grateful for your outstanding contribution.`,
     isProfessor: true,
   },
   "Co-Chair": {
-    sujet: "Attestation as Co-Chair – AINETEC 2027",
+    sujet: "Attestation as Co-Chair - AINETEC 2027",
     body: `We are pleased to present you with your official attestation as Co-Chair of ${CONFERENCE}, ${DATES}. Your leadership and dedication have been instrumental to the success of this event, and we are deeply grateful for your outstanding contribution.`,
     isProfessor: true,
   },
   Comite_Scientifique: {
-    sujet: "Attestation as Member of the Scientific Committee – AINETEC 2027",
+    sujet: "Attestation as Member of the Scientific Committee - AINETEC 2027",
     body: `We are pleased to present you with your official attestation as Member of the Scientific Committee of ${CONFERENCE}, ${DATES}. Your expert reviews and scientific contributions have been invaluable to the quality of this conference. We sincerely appreciate your time and expertise.`,
     isProfessor: true,
   },
   Comite_Organisation: {
-    sujet: "Attestation as Member of the Organizing Committee – AINETEC 2027",
+    sujet: "Attestation as Member of the Organizing Committee - AINETEC 2027",
     body: `We are pleased to present you with your official attestation as Member of the Organizing Committee of ${CONFERENCE}, ${DATES}. Your valuable efforts and commitment have greatly contributed to the organization and success of this conference. We sincerely thank you for your dedication.`,
     isProfessor: true,
   },
   Participant_Oral_Presentation: {
-    sujet: "Attestation of Participation and Oral Presentation – AINETEC 2027",
+    sujet: "Attestation of Participation and Oral Presentation - AINETEC 2027",
     body: `We are pleased to present you with your official attestation of participation and oral presentation at ${CONFERENCE}, ${DATES}. We thank you for your valuable scientific contribution and we look forward to welcoming you at future editions.`,
     isProfessor: false,
   },
   Participant_Poster: {
-    sujet: "Attestation of Participation and Poster Presentation – AINETEC 2027",
+    sujet: "Attestation of Participation and Poster Presentation - AINETEC 2027",
     body: `We are pleased to present you with your official attestation of participation and poster presentation at ${CONFERENCE}, ${DATES}. We thank you for your valuable scientific contribution and we look forward to welcoming you at future editions.`,
     isProfessor: false,
   },
@@ -160,7 +160,7 @@ async function envoyerEmailReviewer(assignmentId: string) {
   const reviewerNom = `${a.reviewer.nom} ${a.reviewer.prenom}`.trim();
   const dashboardLink = `${SITE_URL}/reviewer-dashboard.html?token=${a.reviewer.token}`;
 
-  const sujet = `[AINETEC 2027] Review Request – Paper ID ${a.paper.paper_id}`;
+  const sujet = `[AINETEC 2027] Review Request - Paper ID ${a.paper.paper_id}`;
   const html = `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.8;color:#1c2b3a;max-width:700px;">
     <p>Dear ${reviewerNom},</p>
     <p>Greetings from <strong>AINETEC 2027</strong>.</p>
@@ -197,7 +197,7 @@ async function relancerReviewer(assignmentId: string) {
   const reviewerNom = `${a.reviewer.nom} ${a.reviewer.prenom}`.trim();
   const dashboardLink = `${SITE_URL}/reviewer-dashboard.html?token=${a.reviewer.token}`;
 
-  const sujet = `[AINETEC 2027] Reminder — Review Request – Paper ID ${a.paper.paper_id}`;
+  const sujet = `[AINETEC 2027] Reminder - Review Request - Paper ID ${a.paper.paper_id}`;
   const html = `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.8;color:#1c2b3a;max-width:700px;">
     <p>Dear ${reviewerNom},</p>
     <p>This is a <strong>friendly reminder</strong> that you have been assigned to review the following paper for <strong>AINETEC 2027</strong>.</p>
@@ -281,7 +281,7 @@ async function sendDecision(paperId: string) {
 
   let sujet: string, html: string;
   if (p.decision === "Accepted") {
-    sujet = `[AINETEC 2027] Acceptance Notification – Paper ID ${p.paper_id}`;
+    sujet = `[AINETEC 2027] Acceptance Notification - Paper ID ${p.paper_id}`;
     html = `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.8;color:#1c2b3a;max-width:700px;">
       <p>Dear Corresponding Author,</p>
       <p>Greetings from AINETEC 2027.</p>
@@ -306,7 +306,7 @@ async function sendDecision(paperId: string) {
       ${DO_NOT_REPLY_NOTE}
     </div>`;
   } else if (p.decision === "Accepted_Poster") {
-    sujet = `[AINETEC 2027] Acceptance Notification – Paper ID ${p.paper_id}`;
+    sujet = `[AINETEC 2027] Acceptance Notification - Paper ID ${p.paper_id}`;
     html = `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.8;color:#1c2b3a;max-width:700px;">
       <p>Dear Corresponding Author,</p>
       <p>Greetings from AINETEC 2027.</p>
@@ -324,7 +324,7 @@ async function sendDecision(paperId: string) {
       ${DO_NOT_REPLY_NOTE}
     </div>`;
   } else if (p.decision === "Hors_Sujet") {
-    sujet = `[AINETEC 2027] Decision Notification – Paper ID ${p.paper_id}`;
+    sujet = `[AINETEC 2027] Decision Notification - Paper ID ${p.paper_id}`;
     const remarkHtml = p.decision_remark
       ? `<p><strong>Remark from the Chair:</strong><br>${p.decision_remark.replace(/\n/g, "<br>")}</p>`
       : "";
@@ -340,7 +340,7 @@ async function sendDecision(paperId: string) {
       ${DO_NOT_REPLY_NOTE}
     </div>`;
   } else {
-    sujet = `[AINETEC 2027] Decision Notification – Paper ID ${p.paper_id}`;
+    sujet = `[AINETEC 2027] Decision Notification - Paper ID ${p.paper_id}`;
     html = `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.8;color:#1c2b3a;max-width:700px;">
       <p>Dear Corresponding Author,</p>
       <p>Greetings from AINETEC 2027.</p>

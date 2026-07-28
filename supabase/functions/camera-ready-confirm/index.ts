@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
         from: `AINETEC 2027 Organizing Committee <${FROM_EMAIL}>`,
         to: [email],
         reply_to: CHAIR_EMAIL,
-        subject: `[AINETEC 2027] Camera-Ready Submission Received – Paper ID ${paperId}`,
+        subject: `[AINETEC 2027] Camera-Ready Submission Received - Paper ID ${paperId}`,
         html: `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.8;color:#1c2b3a;max-width:700px;">
           <p>Dear ${firstName || ""} ${lastName || ""},</p>
           <p>We confirm that we have successfully received your camera-ready submission for paper <strong>ID ${paperId}</strong>, submitted to AINETEC 2027.</p>
