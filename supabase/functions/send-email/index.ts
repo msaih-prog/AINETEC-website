@@ -289,7 +289,7 @@ async function sendDecision(paperId: string) {
       <p>Please modify your paper according to the reviewers' suggestions. The final version of your paper will be checked by the conference chairs to make sure that all reviewers' comments have been addressed.<br>
       <strong>(Note: papers with an overall similarity rate exceeding 20% cannot be accepted for publication.)</strong></p>
       <p>You are kindly requested to take into account the reviewers' comments listed below and upload the final version of your paper on the conference submission platform before <strong>May 10, 2027</strong>.</p>
-      <p>Please complete your registration at: <a href="${REGISTRATION_LINK}" style="color:${BRAND_COLOR};">Registration Link</a></p>
+      <p>Please download the Copyright Transfer Form at: <a href="${REGISTRATION_LINK}" style="color:${BRAND_COLOR};">Registration Link</a></p>
       ${cameraReadyHtml}
       <p>Once you complete your registration by clicking the link above, you will automatically receive a confirmation email containing a link to upload your source files.</p>
       <p>Please upload only ONE file, depending on the format used to prepare your paper:</p>
@@ -314,7 +314,6 @@ async function sendDecision(paperId: string) {
       <p>Please note that, as a poster presentation, your paper will <strong>not be published in the Springer LNCS proceedings</strong>.</p>
       <p>You are required to present your poster during the dedicated poster session of the conference. Poster presentations may be delivered either in person at the conference venue or remotely via video conference. In both cases, authors must be available throughout the session to answer questions from participants.</p>
       <p>A certificate of poster presentation will be delivered to you on site or sent digitally after the conference.</p>
-      <p>Please complete your registration at: <a href="${REGISTRATION_LINK}" style="color:${BRAND_COLOR};">Registration Link</a></p>
       ${cameraReadyHtml}
       <hr style="border:none;border-top:1px solid #ddd;margin:20px 0;">
       <p><strong>----------------------- PLAGIARISM CHECK ---------------------</strong><br>${plagiarismText}</p>
