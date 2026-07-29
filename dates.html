@@ -156,7 +156,13 @@ footer{background:var(--ink);color:#c9c6bc;padding:4rem 2rem 0;}
       <div class="tl-row milestone">
         <img class="tl-idx" src="icon1.svg" alt="" width="32" height="32">
         <div class="tl-body"><div class="label">Paper Submission Deadline</div><div class="desc">Final date to submit your full paper for review.</div></div>
-        <div class="tl-value"><div class="date">Feb 15, 2027</div></div>
+        <div class="tl-value">
+          <div class="date js-hide-when-deadline-extended">Feb 15, 2027</div>
+          <div class="js-toggle-deadline-banner" style="display:none;">
+            <div class="date" style="text-decoration:line-through;color:var(--muted);font-size:.85rem;">Feb 15, 2027</div>
+            <div class="date" style="margin-top:.2rem;">Feb 25, 2027</div>
+          </div>
+        </div>
       </div>
       <div class="tl-row">
         <img class="tl-idx" src="icon2.svg" alt="" width="32" height="32">
@@ -362,6 +368,9 @@ function initPulsingNetworkCanvas(canvasId, particleColor, lineColor, nodeCount)
 
 initPulsingNetworkCanvas('networkCanvas', '#4de1c7', '#2e9fd4', 22);
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="site-toggles.js"></script>
 
 </body>
 </html>

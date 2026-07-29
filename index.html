@@ -167,6 +167,27 @@ footer{background:var(--ink);color:#c9c6bc;padding:4rem 2rem 0;}
   .dates-cards{grid-template-columns:repeat(2,1fr);}
   .hero-partners-inner{grid-template-columns:repeat(2,1fr);}
 }
+
+/* ===== EXTENDED DEADLINE BANNER (config.show_extended_deadline_banner) ===== */
+.ext-wrap{background:var(--ink);padding:1.8rem 2rem;}
+.ext-header{display:flex;align-items:center;justify-content:center;gap:.8rem;margin-bottom:1.8rem;}
+.ext-badge{background:var(--majorelle);color:#fff;font-size:.62rem;font-weight:900;padding:.2rem .55rem;border-radius:2px;letter-spacing:2px;text-transform:uppercase;animation:blinkBadge 1s infinite;}
+.ext-title{font-family:'Unbounded';font-size:.9rem;font-weight:800;color:#fff;text-transform:uppercase;letter-spacing:2px;}
+@keyframes blinkBadge{0%,100%{opacity:1;}50%{opacity:0;}}
+.ext-timeline-line{position:relative;height:3px;background:rgba(255,255,255,0.15);border-radius:2px;overflow:hidden;}
+.ext-timeline-line .glow{position:absolute;top:50%;transform:translateY(-50%);width:28px;height:28px;background:#fff;border-radius:50%;box-shadow:0 0 12px 6px rgba(255,255,255,0.5);animation:moveTimeline 5s linear infinite;}
+@keyframes moveTimeline{0%{left:-40px;}100%{left:calc(100% + 40px);}}
+.ext-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;}
+.ext-step{padding:.8rem .5rem 0 0;position:relative;}
+.ext-step::before{content:'';position:absolute;top:-8px;left:0;width:2px;height:8px;background:rgba(255,255,255,0.35);}
+.ext-step-label{font-size:.6rem;font-weight:900;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:.4rem;line-height:1.3;}
+.ext-date-old{font-size:.72rem;font-weight:700;color:rgba(255,255,255,0.3);text-decoration:line-through;margin-bottom:.15rem;}
+.ext-date-new{font-size:.85rem;font-weight:900;color:#fff;}
+.ext-date-new::before{content:'→ ';font-size:.7rem;color:var(--majorelle-light);}
+.ext-date-normal{font-size:.8rem;font-weight:700;color:var(--majorelle-light);}
+@media(max-width:720px){
+  .ext-steps{grid-template-columns:1fr 1fr;gap:1rem;}
+}
 </style>
 </head>
 <body>
@@ -226,6 +247,41 @@ footer{background:var(--ink);color:#c9c6bc;padding:4rem 2rem 0;}
   </div>
 </div>
 
+<!-- EXTENDED SUBMISSION DEADLINE — visibility controlled from assignments.html (config.show_extended_deadline_banner) -->
+<div class="js-toggle-deadline-banner" style="display:none;">
+<div class="ext-wrap">
+  <div class="ext-header">
+    <span class="ext-badge">new</span>
+    <span class="ext-title">Extended Submission Deadline</span>
+    <span class="ext-badge">new</span>
+  </div>
+  <div class="ext-timeline-line"><div class="glow"></div></div>
+  <div class="ext-steps">
+    <div class="ext-step">
+      <div class="ext-step-label">Submission<br>Deadline</div>
+      <div class="ext-date-old">Feb 15, 2027</div>
+      <div class="ext-date-new">Feb 25, 2027</div>
+    </div>
+    <div class="ext-step">
+      <div class="ext-step-label">Notification of<br>Acceptance</div>
+      <div class="ext-date-normal">Apr 15, 2027</div>
+    </div>
+    <div class="ext-step">
+      <div class="ext-step-label">Camera-Ready<br>Paper</div>
+      <div class="ext-date-normal">May 10, 2027</div>
+    </div>
+    <div class="ext-step">
+      <div class="ext-step-label">Regular<br>Registration</div>
+      <div class="ext-date-normal">May 10, 2027</div>
+    </div>
+    <div class="ext-step">
+      <div class="ext-step-label">Conference<br>Days</div>
+      <div class="ext-date-normal">Jun 1–3, 2027</div>
+    </div>
+  </div>
+</div>
+</div>
+
 <section id="dates-preview">
   <div class="container">
     <div class="sec-head">
@@ -241,6 +297,30 @@ footer{background:var(--ink);color:#c9c6bc;padding:4rem 2rem 0;}
       <div class="date-card-h"><span class="idx">04</span><span class="val">May 10, 2027</span><span class="lbl">Camera-Ready Paper Deadline</span></div>
       <div class="date-card-h"><span class="idx">05</span><span class="val">May 10, 2027</span><span class="lbl">Regular Registration Deadline</span></div>
       <div class="date-card-h"><span class="idx">06</span><span class="val">Jun 1–3, 2027</span><span class="lbl">Conference Days</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROGRAMME — visibility controlled from assignments.html (config.show_programme) -->
+<section id="program" class="js-toggle-programme" style="display:none;background:var(--white);">
+  <div class="container">
+    <div class="sec-head">
+      <div>
+        <div class="sec-eyebrow">Conference Program</div>
+        <h2 class="sec-title">Scientific Program</h2>
+      </div>
+    </div>
+    <div style="text-align:center;">
+      <a href="program.pdf" download="AINETEC2027-Program.pdf">
+        <img src="program-preview.jpg" alt="AINETEC 2027 Conference Program"
+             style="max-width:300px;border-radius:6px;box-shadow:0 8px 30px rgba(0,0,0,0.15);border:2px solid var(--line);cursor:pointer;">
+      </a>
+      <div style="margin-top:1rem;">
+        <a href="program.pdf" download="AINETEC2027-Program.pdf"
+           style="display:inline-flex;align-items:center;gap:.5rem;background:var(--ink);color:#fff;padding:.6rem 1.5rem;border-radius:3px;font-size:.85rem;font-weight:700;text-decoration:none;">
+          ⬇ Télécharger le programme (PDF)
+        </a>
+      </div>
     </div>
   </div>
 </section>
@@ -415,6 +495,9 @@ footer{background:var(--ink);color:#c9c6bc;padding:4rem 2rem 0;}
   tick();
 })();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="site-toggles.js"></script>
 
 </body>
 </html>

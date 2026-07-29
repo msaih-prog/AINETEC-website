@@ -51,6 +51,17 @@
   .tab-content.active{display:block;}
   .section-card{background:var(--card-bg);border-radius:12px;padding:1.5rem;border:1px solid var(--border);margin-bottom:1rem;}
   .section-title{font-size:0.9rem;font-weight:700;color:var(--sky-blue);margin-bottom:1rem;padding-bottom:8px;border-bottom:1px solid var(--border);}
+  .site-toggle-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);}
+  .site-toggle-row:last-child{border-bottom:none;}
+  .site-toggle-name{font-size:0.88rem;font-weight:700;color:var(--white);}
+  .site-toggle-desc{font-size:0.74rem;color:var(--muted);margin-top:2px;}
+  .switch{position:relative;display:inline-block;width:46px;height:24px;flex-shrink:0;}
+  .switch input{opacity:0;width:0;height:0;}
+  .switch .slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:rgba(255,255,255,0.15);transition:.2s;border-radius:24px;}
+  .switch .slider:before{position:absolute;content:"";height:18px;width:18px;left:3px;bottom:3px;background:var(--white);transition:.2s;border-radius:50%;}
+  .switch input:checked+.slider{background:var(--sky-blue);}
+  .switch input:checked+.slider:before{transform:translateX(22px);}
+  .switch input:disabled+.slider{opacity:0.5;cursor:not-allowed;}
   .btn{padding:9px 18px;border:none;border-radius:8px;font-size:0.85rem;font-family:inherit;font-weight:600;cursor:pointer;white-space:nowrap;}
   .btn-sky{background:var(--sky-blue);color:#0d2624;}
   .btn-sky:hover{background:var(--mid-blue);color:#ffffff;}
@@ -149,6 +160,31 @@
       <div class="stat-card pending"><div class="num" id="stat-pending">0</div><div class="lbl">Pending</div></div>
       <div class="stat-card responded"><div class="num" id="stat-responded">0</div><div class="lbl">Responded</div></div>
       <div class="stat-card relanced"><div class="num" id="stat-relanced">0</div><div class="lbl">Reminded</div></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">🎛️ Site Control</div>
+      <div class="site-toggle-row">
+        <div>
+          <div class="site-toggle-name">Extended Deadline Banner</div>
+          <div class="site-toggle-desc">Extended submission deadline banner — index.html, and updated date on dates.html</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="toggle-show_extended_deadline_banner" onchange="toggleSiteFeature('show_extended_deadline_banner', this)"><span class="slider"></span></label>
+      </div>
+      <div class="site-toggle-row">
+        <div>
+          <div class="site-toggle-name">Programme</div>
+          <div class="site-toggle-desc">Program section (PDF download) — index.html</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="toggle-show_programme" onchange="toggleSiteFeature('show_programme', this)"><span class="slider"></span></label>
+      </div>
+      <div class="site-toggle-row">
+        <div>
+          <div class="site-toggle-name">Copyright Transfer Form</div>
+          <div class="site-toggle-desc">Copyright download button — registration.html</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="toggle-show_copyright_form_link" onchange="toggleSiteFeature('show_copyright_form_link', this)"><span class="slider"></span></label>
+      </div>
     </div>
 
     <div class="section-card">
@@ -291,6 +327,39 @@ async function loadAll() {
   renderPapers();
   renderReviewersTab();
   loadBackupInfo();
+  loadSiteToggles();
+}
+
+// =====================
+// SITE CONTROL — 3 switches driving what's shown on the public pages
+// (see site-toggles.js).
+// =====================
+const SITE_TOGGLE_KEYS = ['show_extended_deadline_banner', 'show_programme', 'show_copyright_form_link'];
+
+async function loadSiteToggles() {
+  try {
+    const { data, error } = await sb.from('config').select(SITE_TOGGLE_KEYS.join(', ')).eq('id', 1).single();
+    if (error || !data) return;
+    SITE_TOGGLE_KEYS.forEach(key => {
+      const input = document.getElementById('toggle-' + key);
+      if (input) input.checked = !!data[key];
+    });
+  } catch (e) { console.error('loadSiteToggles:', e); }
+}
+
+async function toggleSiteFeature(key, input) {
+  const newValue = input.checked;
+  input.disabled = true;
+  try {
+    const { error } = await sb.from('config').update({ [key]: newValue }).eq('id', 1);
+    if (error) throw error;
+    showToast(newValue ? 'Enabled on the public site.' : 'Disabled on the public site.');
+  } catch (e) {
+    input.checked = !newValue;
+    showToast('Error: ' + e.message, true);
+  } finally {
+    input.disabled = false;
+  }
 }
 
 function switchTab(tab, btn) {
