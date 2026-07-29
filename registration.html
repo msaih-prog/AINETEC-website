@@ -69,14 +69,11 @@ section{padding:3.5rem 0 5rem;}
 .terms-ledger li::before{content:counter(term, decimal-leading-zero);font-family:'IBM Plex Mono';font-weight:700;color:var(--majorelle);font-size:.8rem;}
 
 .side-sticky{position:sticky;top:96px;display:flex;flex-direction:column;gap:1.4rem;}
-.pay-note{border:1px solid var(--line);background:var(--white);}
-.pay-note-title{font-family:'IBM Plex Mono';font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--majorelle);padding:.9rem 1.2rem;border-bottom:1px solid var(--line);background:var(--majorelle-soft);}
-.pay-note-body{padding:1.2rem;}
-.bank-placeholder{border:1.5px dashed var(--line);padding:1.4rem;text-align:center;color:var(--muted);font-size:.84rem;}
-.bank-placeholder .mono{display:block;margin-top:.5rem;font-size:.72rem;}
 
-.btn-block{display:block;text-align:center;background:var(--majorelle);color:#fff;padding:1rem;font-size:.88rem;font-weight:700;text-decoration:none;letter-spacing:.02em;}
-.btn-block:hover{background:#2233b8;}
+.copyright-btn{display:flex;align-items:center;gap:.7rem;background:var(--white);border:2px solid var(--teal);color:var(--teal);padding:.9rem 1.4rem;border-radius:50px;font-size:.85rem;font-weight:700;text-decoration:none;transition:background .2s,color .2s;}
+.copyright-btn:hover{background:var(--teal);color:#fff;}
+.copyright-btn-icon{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--teal-soft);color:var(--teal);font-size:1rem;flex-shrink:0;transition:background .2s,color .2s;}
+.copyright-btn:hover .copyright-btn-icon{background:#fff;}
 .side-note{font-size:.78rem;color:var(--muted);text-align:center;}
 
 footer{background:var(--ink);color:#c9c6bc;padding:4rem 2rem 0;}
@@ -191,20 +188,11 @@ footer{background:var(--ink);color:#c9c6bc;padding:4rem 2rem 0;}
       </div>
 
       <aside class="side-sticky">
-        <div class="pay-note">
-          <div class="pay-note-title">Payment Details</div>
-          <div class="pay-note-body">
-            <div class="bank-placeholder">
-              Bank name, RIB and IBAN to be provided by ISGA Campus Marrakech.
-              <span class="mono">— placeholder, replace before publishing —</span>
-            </div>
-          </div>
-        </div>
-
-        <a href="#" class="btn-block">Register Now</a>
-        <p class="side-note">Registration form link to be announced.</p>
-
-        <a href="copyright.docx" download class="btn-block js-toggle-copyright" style="display:none;background:var(--teal);margin-top:.8rem;">⬇ Download Copyright Transfer Form</a>
+        <a href="copyright.docx" download class="copyright-btn js-toggle-copyright" style="display:none;">
+          <span class="copyright-btn-icon">⬇</span>
+          <span>Download Copyright Transfer Form</span>
+        </a>
+        <p class="side-note">Payment and registration details will be sent to accepted authors by email.</p>
       </aside>
     </div>
   </div>

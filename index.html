@@ -168,26 +168,9 @@ footer{background:var(--ink);color:#c9c6bc;padding:4rem 2rem 0;}
   .hero-partners-inner{grid-template-columns:repeat(2,1fr);}
 }
 
-/* ===== EXTENDED DEADLINE BANNER (config.show_extended_deadline_banner) ===== */
-.ext-wrap{background:var(--ink);padding:1.8rem 2rem;}
-.ext-header{display:flex;align-items:center;justify-content:center;gap:.8rem;margin-bottom:1.8rem;}
-.ext-badge{background:var(--majorelle);color:#fff;font-size:.62rem;font-weight:900;padding:.2rem .55rem;border-radius:2px;letter-spacing:2px;text-transform:uppercase;animation:blinkBadge 1s infinite;}
-.ext-title{font-family:'Unbounded';font-size:.9rem;font-weight:800;color:#fff;text-transform:uppercase;letter-spacing:2px;}
+/* ===== "NEW" blink next to Important Dates (config.show_extended_deadline_banner) ===== */
+.new-blink{display:inline-block;background:var(--majorelle);color:#fff;font-size:.65rem;font-weight:900;padding:.15rem .5rem;border-radius:2px;letter-spacing:1.5px;vertical-align:middle;margin-right:.3rem;animation:blinkBadge 1s infinite;}
 @keyframes blinkBadge{0%,100%{opacity:1;}50%{opacity:0;}}
-.ext-timeline-line{position:relative;height:3px;background:rgba(255,255,255,0.15);border-radius:2px;overflow:hidden;}
-.ext-timeline-line .glow{position:absolute;top:50%;transform:translateY(-50%);width:28px;height:28px;background:#fff;border-radius:50%;box-shadow:0 0 12px 6px rgba(255,255,255,0.5);animation:moveTimeline 5s linear infinite;}
-@keyframes moveTimeline{0%{left:-40px;}100%{left:calc(100% + 40px);}}
-.ext-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;}
-.ext-step{padding:.8rem .5rem 0 0;position:relative;}
-.ext-step::before{content:'';position:absolute;top:-8px;left:0;width:2px;height:8px;background:rgba(255,255,255,0.35);}
-.ext-step-label{font-size:.6rem;font-weight:900;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:.4rem;line-height:1.3;}
-.ext-date-old{font-size:.72rem;font-weight:700;color:rgba(255,255,255,0.3);text-decoration:line-through;margin-bottom:.15rem;}
-.ext-date-new{font-size:.85rem;font-weight:900;color:#fff;}
-.ext-date-new::before{content:'→ ';font-size:.7rem;color:var(--majorelle-light);}
-.ext-date-normal{font-size:.8rem;font-weight:700;color:var(--majorelle-light);}
-@media(max-width:720px){
-  .ext-steps{grid-template-columns:1fr 1fr;gap:1rem;}
-}
 </style>
 </head>
 <body>
@@ -247,51 +230,24 @@ footer{background:var(--ink);color:#c9c6bc;padding:4rem 2rem 0;}
   </div>
 </div>
 
-<!-- EXTENDED SUBMISSION DEADLINE — visibility controlled from assignments.html (config.show_extended_deadline_banner) -->
-<div class="js-toggle-deadline-banner" style="display:none;">
-<div class="ext-wrap">
-  <div class="ext-header">
-    <span class="ext-badge">new</span>
-    <span class="ext-title">Extended Submission Deadline</span>
-    <span class="ext-badge">new</span>
-  </div>
-  <div class="ext-timeline-line"><div class="glow"></div></div>
-  <div class="ext-steps">
-    <div class="ext-step">
-      <div class="ext-step-label">Submission<br>Deadline</div>
-      <div class="ext-date-old">Feb 15, 2027</div>
-      <div class="ext-date-new">Feb 25, 2027</div>
-    </div>
-    <div class="ext-step">
-      <div class="ext-step-label">Notification of<br>Acceptance</div>
-      <div class="ext-date-normal">Apr 15, 2027</div>
-    </div>
-    <div class="ext-step">
-      <div class="ext-step-label">Camera-Ready<br>Paper</div>
-      <div class="ext-date-normal">May 10, 2027</div>
-    </div>
-    <div class="ext-step">
-      <div class="ext-step-label">Regular<br>Registration</div>
-      <div class="ext-date-normal">May 10, 2027</div>
-    </div>
-    <div class="ext-step">
-      <div class="ext-step-label">Conference<br>Days</div>
-      <div class="ext-date-normal">Jun 1–3, 2027</div>
-    </div>
-  </div>
-</div>
-</div>
-
 <section id="dates-preview">
   <div class="container">
     <div class="sec-head">
       <div>
         <div class="sec-eyebrow">Timeline</div>
-        <h2 class="sec-title">Important Dates</h2>
+        <h2 class="sec-title"><span class="js-toggle-deadline-banner new-blink" style="display:none;">NEW</span> Important Dates</h2>
       </div>
     </div>
     <div class="dates-cards">
-      <div class="date-card-h"><span class="idx">01</span><span class="val">Feb 15, 2027</span><span class="lbl">Paper Submission Deadline</span></div>
+      <div class="date-card-h">
+        <span class="idx">01</span>
+        <span class="val js-hide-when-deadline-extended">Feb 15, 2027</span>
+        <span class="js-toggle-deadline-banner" style="display:none;">
+          <span class="val" style="text-decoration:line-through;color:var(--muted);font-size:.85rem;">Feb 15, 2027</span>
+          <span class="val">→ Feb 25, 2027</span>
+        </span>
+        <span class="lbl">Paper Submission Deadline</span>
+      </div>
       <div class="date-card-h"><span class="idx">02</span><span class="val">Apr 15, 2027</span><span class="lbl">Notification of Acceptance</span></div>
       <div class="date-card-h"><span class="idx">03</span><span class="val">May 1, 2027</span><span class="lbl">Early Bird Payment Deadline</span></div>
       <div class="date-card-h"><span class="idx">04</span><span class="val">May 10, 2027</span><span class="lbl">Camera-Ready Paper Deadline</span></div>
