@@ -174,66 +174,10 @@ footer{background:var(--ink);color:#c9c6bc;padding:4rem 2rem 0;}
   </div>
 </footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="particle-sphere.js"></script>
 <script>
-// Animated node network (AI / networking motif), transparent background.
-function initNetworkCanvas(canvasId, lineRGB, nodeColor, nodeCount) {
-  const canvas = document.getElementById(canvasId);
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function resize(){
-    canvas.width = canvas.clientWidth * devicePixelRatio;
-    canvas.height = canvas.clientHeight * devicePixelRatio;
-    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-  }
-  resize();
-  window.addEventListener('resize', resize);
-
-  const COUNT = nodeCount;
-  const nodes = Array.from({ length: COUNT }, () => ({
-    x: Math.random() * canvas.clientWidth,
-    y: Math.random() * canvas.clientHeight,
-    vx: (Math.random() - 0.5) * 0.25,
-    vy: (Math.random() - 0.5) * 0.25
-  }));
-
-  function tick(){
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    ctx.clearRect(0, 0, w, h);
-
-    nodes.forEach(n => {
-      if (!reduceMotion) { n.x += n.vx; n.y += n.vy; }
-      if (n.x < 0 || n.x > w) n.vx *= -1;
-      if (n.y < 0 || n.y > h) n.vy *= -1;
-    });
-
-    for (let i = 0; i < COUNT; i++) {
-      for (let j = i + 1; j < COUNT; j++) {
-        const dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 130) {
-          ctx.strokeStyle = `rgba(${lineRGB},${(1 - dist / 130) * 0.55})`;
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(nodes[i].x, nodes[i].y);
-          ctx.lineTo(nodes[j].x, nodes[j].y);
-          ctx.stroke();
-        }
-      }
-    }
-    nodes.forEach(n => {
-      ctx.beginPath();
-      ctx.arc(n.x, n.y, 2.6, 0, Math.PI * 2);
-      ctx.fillStyle = nodeColor;
-      ctx.fill();
-    });
-    requestAnimationFrame(tick);
-  }
-  tick();
-}
-
-initNetworkCanvas('heroNetworkCanvas', '124,140,255', '#4de1c7', 16);
+initParticleSphere('heroNetworkCanvas');
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
