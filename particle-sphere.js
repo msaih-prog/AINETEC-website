@@ -103,12 +103,13 @@
   ].join('\n');
 
   var FRAG = [
+    'uniform vec3 uColor;',
     'varying float vAlpha;',
     'void main(){',
     '  float d = length(gl_PointCoord - 0.5);',
     '  if (d > 0.5) discard;',
     '  float a = smoothstep(0.5, 0.05, d) * vAlpha;',
-    '  gl_FragColor = vec4(vec3(1.0), a);',
+    '  gl_FragColor = vec4(uColor, a);',
     '}'
   ].join('\n');
 
@@ -166,14 +167,15 @@
           uScale: { value: 3.6 },
           uOpacity: { value: opts.opacity || 1.0 },
           uMouse: { value: new THREE.Vector3(0, 0, 1) },
-          uMouseAmt: { value: 0 }
+          uMouseAmt: { value: 0 },
+          uColor: { value: opts.light ? new THREE.Color(opts.color || 0x15171c) : new THREE.Color(0xffffff) }
         },
         vertexShader: VERT,
         fragmentShader: FRAG,
         transparent: true,
         depthWrite: false,
         depthTest: false,
-        blending: THREE.AdditiveBlending
+        blending: opts.light ? THREE.NormalBlending : THREE.AdditiveBlending
       });
 
       points = new THREE.Points(geo, material);
