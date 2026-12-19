@@ -75,6 +75,14 @@ footer{background:var(--ink);color:#c9c6bc;padding:4rem 2rem 0;}
   .hamburger{display:flex;}
   .footer-grid{grid-template-columns:1fr;}
 }
+.nav-menu a,.nav-logo .wordmark{white-space:nowrap;}
+@media(max-width:1300px){.nav-menu{gap:1.1rem;}.nav-menu a{font-size:.74rem;}}
+@media(max-width:1100px){
+  .nav-menu{display:none;position:absolute;top:76px;left:0;right:0;background:var(--white);border-bottom:1px solid var(--line);flex-direction:column;gap:0;padding:.5rem 0;}
+  .nav-menu.open{display:flex;}
+  .nav-menu a{padding:.8rem 2rem;width:100%;border-bottom:1px solid var(--line);font-size:.8rem;}
+  .hamburger{display:flex;}
+}
 </style>
 </head>
 <body>
@@ -94,6 +102,7 @@ footer{background:var(--ink);color:#c9c6bc;padding:4rem 2rem 0;}
       <li><a href="index.html">Home</a></li>
       <li><a href="dates.html">Important Dates</a></li>
       <li><a href="committees.html">Committees</a></li>
+      <li><a href="keynotespeakers.html">Keynote Speakers</a></li>
       <li><a href="submission.html">Submission</a></li>
       <li><a href="registration.html">Registration</a></li>
       <li><a href="access-map.html" class="active">Access Map</a></li>
@@ -150,6 +159,7 @@ footer{background:var(--ink);color:#c9c6bc;padding:4rem 2rem 0;}
         <li><a href="index.html">Home</a></li>
         <li><a href="dates.html">Important Dates</a></li>
         <li><a href="committees.html">Committees</a></li>
+        <li><a href="keynotespeakers.html">Keynote Speakers</a></li>
         <li><a href="submission.html">Submission</a></li>
       </ul>
     </div>
