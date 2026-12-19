@@ -128,6 +128,37 @@
     canvas.style.width = '100%';
     canvas.style.height = '100%';
 
+    // Optional orbiting label tied to the sphere by a thread (opts.orbitLabel).
+    var orbit = null;
+    if (opts.orbitLabel) {
+      var NS = 'http://www.w3.org/2000/svg';
+      var wrap = document.createElement('div');
+      wrap.setAttribute('aria-hidden', 'true');
+      wrap.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:0;';
+      var svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('width', '100%');
+      svg.setAttribute('height', '100%');
+      svg.style.cssText = 'position:absolute;left:0;top:0;overflow:visible;';
+      var thread = document.createElementNS(NS, 'path');
+      thread.setAttribute('fill', 'none');
+      thread.setAttribute('stroke', '#4de1c7');
+      thread.setAttribute('stroke-width', '1.1');
+      thread.setAttribute('stroke-linecap', 'round');
+      var knot = document.createElementNS(NS, 'circle');
+      knot.setAttribute('r', '2.4');
+      knot.setAttribute('fill', '#4de1c7');
+      svg.appendChild(thread);
+      svg.appendChild(knot);
+      var chip = document.createElement('div');
+      chip.textContent = opts.orbitLabel;
+      chip.style.cssText = "position:absolute;left:0;top:0;white-space:nowrap;font:500 11px/1 'IBM Plex Mono',monospace;letter-spacing:.04em;color:#4de1c7;background:rgba(21,23,28,.96);border:1px solid rgba(77,225,199,.7);border-radius:999px;padding:6px 11px;will-change:transform,opacity;";
+      wrap.appendChild(svg);
+      wrap.appendChild(chip);
+      host.appendChild(wrap);
+      canvas.style.zIndex = '1';   // sphere above the label while the label is behind it
+      orbit = { wrap: wrap, thread: thread, knot: knot, chip: chip };
+    }
+
     var renderer = null, scene, camera, points, material;
     var running = false, raf = 0, last = 0, elapsed = reduceMotion ? 7.0 : Math.random() * 20;
     var tx = 0, ty = 0, mx = 0, my = 0;        // pointer target / smoothed (-1..1)
@@ -203,6 +234,43 @@
       material.uniforms.uScale.value = z;
     }
 
+    var _v = new THREE.Vector3();
+    function projectPx(x, y, z) {
+      _v.set(x, y, z).project(camera);
+      return [(_v.x * 0.5 + 0.5) * width, (-_v.y * 0.5 + 0.5) * height];
+    }
+
+    function updateOrbit() {
+      if (!orbit || !camera || !(width > 0) || !(height > 0)) return;
+      var R = 1.95, tilt = 0.34, th = elapsed * 0.34;
+      var s = R * Math.sin(th);
+      var x = R * Math.cos(th), y = -Math.sin(tilt) * s, z = Math.cos(tilt) * s;
+      var d = (z / R + 1) / 2;                       // 0 = behind the sphere, 1 = in front
+      var p = projectPx(x, y, z);
+      var c = projectPx(0, 0, 0);
+      var rpx = Math.abs(projectPx(1.0, 0, 0)[0] - c[0]);
+      var lw = orbit.chip.offsetWidth, lh = orbit.chip.offsetHeight;
+      if (!isFinite(p[0] + p[1] + c[0] + c[1] + rpx)) return;
+      var lx = Math.max(lw / 2 + 2, Math.min(width - lw / 2 - 2, p[0]));
+      var ly = Math.max(lh / 2 + 2, Math.min(height - lh / 2 - 2, p[1]));
+      var sc = 0.86 + 0.22 * d;
+
+      orbit.chip.style.transform = 'translate(' + (lx - lw / 2).toFixed(1) + 'px,' + (ly - lh / 2).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')';
+      orbit.chip.style.opacity = (0.55 + 0.45 * d).toFixed(2);
+      orbit.wrap.style.zIndex = d > 0.5 ? '2' : '0'; // behind the particles when on the far side
+
+      // Thread: leaves the sphere surface toward the label, with a gentle slack.
+      var dx = lx - c[0], dy = ly - c[1], len = Math.sqrt(dx * dx + dy * dy) || 1;
+      var ux = dx / len, uy = dy / len;
+      var sx = c[0] + ux * rpx * 0.93, sy = c[1] + uy * rpx * 0.93;
+      var mxp = (sx + lx) / 2 - uy * len * 0.10, myp = (sy + ly) / 2 + ux * len * 0.10;
+      orbit.thread.setAttribute('d', 'M' + sx.toFixed(1) + ' ' + sy.toFixed(1) + ' Q' + mxp.toFixed(1) + ' ' + myp.toFixed(1) + ' ' + lx.toFixed(1) + ' ' + ly.toFixed(1));
+      orbit.thread.setAttribute('stroke-opacity', (0.35 + 0.55 * d).toFixed(2));
+      orbit.knot.setAttribute('cx', sx.toFixed(1));
+      orbit.knot.setAttribute('cy', sy.toFixed(1));
+      orbit.knot.setAttribute('fill-opacity', (0.5 + 0.5 * d).toFixed(2));
+    }
+
     function update(dt) {
       elapsed += dt;
       mx += (tx - mx) * Math.min(1, dt * 3.5);
@@ -222,6 +290,7 @@
       material.uniforms.uTime.value = elapsed;
       material.uniforms.uMouse.value.copy(mouseDir);
       material.uniforms.uMouseAmt.value = inside;
+      updateOrbit();
     }
 
     function render() { renderer.render(scene, camera); }
@@ -255,6 +324,7 @@
           if (visible) start();
         } else if (w !== width || h !== height) {
           fit(w, h);
+          updateOrbit();
           render();
         }
       } catch (e) {

@@ -44,7 +44,7 @@ nav{background:var(--plaster);border-bottom:1px solid var(--line);position:stick
   to{opacity:1;transform:translateY(0);}
 }
 .page-header p{color:#a29e91;margin-top:.7rem;font-size:.95rem;max-width:560px;}
-.page-header-visual{width:280px;height:170px;flex-shrink:0;position:relative;}
+.page-header-visual{width:540px;height:220px;flex-shrink:0;position:relative;}
 .page-header-visual canvas{width:100%;height:100%;display:block;}
 @media(max-width:800px){.page-header-visual{display:none;}}
 .container{max-width:1240px;margin:0 auto;padding:0 2rem;}
@@ -175,9 +175,9 @@ footer{background:var(--ink);color:#c9c6bc;padding:4rem 2rem 0;}
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="particle-sphere.js?v=2"></script>
+<script src="particle-sphere.js?v=5"></script>
 <script>
-initParticleSphere('heroNetworkCanvas');
+initParticleSphere('heroNetworkCanvas', { orbitLabel: 'ISGA Campus Marrakech' });
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
