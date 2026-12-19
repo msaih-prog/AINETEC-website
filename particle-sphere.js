@@ -242,7 +242,7 @@
 
     function updateOrbit() {
       if (!orbit || !camera || !(width > 0) || !(height > 0)) return;
-      var R = 1.95, tilt = 0.34, th = elapsed * 0.34;
+      var R = 1.95, tilt = 0.34, th = elapsed * 0.17;
       var s = R * Math.sin(th);
       var x = R * Math.cos(th), y = -Math.sin(tilt) * s, z = Math.cos(tilt) * s;
       var d = (z / R + 1) / 2;                       // 0 = behind the sphere, 1 = in front
